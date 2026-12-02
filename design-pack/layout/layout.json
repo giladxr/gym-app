@@ -1,0 +1,285 @@
+{
+  "room": {
+    "width_m": 16,
+    "depth_m": 10.5,
+    "north": "right"
+  },
+  "origin": "top-left corner of the room; x to the right, y down; metres",
+  "colours": {
+    "floor": "#ffffff",
+    "device_area": "#6b7f7a",
+    "icon": "#ffffff"
+  },
+  "items": [
+    {
+      "id": "i1a",
+      "name": "Treadmill",
+      "icon": "treadmill",
+      "category": "cardio",
+      "x_m": 10.3,
+      "y_m": 0.25,
+      "width_m": 0.9,
+      "depth_m": 1.95
+    },
+    {
+      "id": "i1b",
+      "name": "Treadmill",
+      "icon": "treadmill",
+      "category": "cardio",
+      "x_m": 11.5,
+      "y_m": 0.25,
+      "width_m": 0.9,
+      "depth_m": 1.95
+    },
+    {
+      "id": "i2",
+      "name": "Elliptical",
+      "icon": "elliptical",
+      "category": "cardio",
+      "x_m": 13.3,
+      "y_m": 0.25,
+      "width_m": 0.75,
+      "depth_m": 1.75
+    },
+    {
+      "id": "i3",
+      "name": "Rower",
+      "icon": "rower",
+      "category": "cardio",
+      "x_m": 9.45,
+      "y_m": 0.25,
+      "width_m": 0.6,
+      "depth_m": 0.9
+    },
+    {
+      "id": "i4",
+      "name": "Stair climber",
+      "icon": "stair-climber",
+      "category": "cardio",
+      "x_m": 14.75,
+      "y_m": 3.7,
+      "width_m": 1.1,
+      "depth_m": 1.1
+    },
+    {
+      "id": "i5",
+      "name": "Seated row",
+      "icon": "seated-row",
+      "category": "machine",
+      "x_m": 0.22,
+      "y_m": 5,
+      "width_m": 1.33,
+      "depth_m": 1.35
+    },
+    {
+      "id": "i6",
+      "name": "Lat pulldown",
+      "icon": "lat-pulldown",
+      "category": "machine",
+      "x_m": 0.22,
+      "y_m": 3,
+      "width_m": 1.3,
+      "depth_m": 1.35
+    },
+    {
+      "id": "i7",
+      "name": "Leg press",
+      "icon": "leg-press",
+      "category": "machine",
+      "x_m": 0.25,
+      "y_m": 0.22,
+      "width_m": 2.25,
+      "depth_m": 1.1
+    },
+    {
+      "id": "i8",
+      "name": "Cable crossover",
+      "icon": "cable-crossover",
+      "category": "machine",
+      "x_m": 3.3,
+      "y_m": 0.22,
+      "width_m": 2.8,
+      "depth_m": 1.18
+    },
+    {
+      "id": "i9",
+      "name": "Leg & hip rotary",
+      "icon": "leg-hip-rotary",
+      "category": "machine",
+      "x_m": 6.85,
+      "y_m": 0.25,
+      "width_m": 1,
+      "depth_m": 1.1
+    },
+    {
+      "id": "i10",
+      "name": "Shoulder press",
+      "icon": "shoulder-press",
+      "category": "machine",
+      "x_m": 4.45,
+      "y_m": 3.35,
+      "width_m": 1.6,
+      "depth_m": 1.15
+    },
+    {
+      "id": "i11",
+      "name": "Supported row",
+      "icon": "supported-row",
+      "category": "machine",
+      "x_m": 7.35,
+      "y_m": 3.35,
+      "width_m": 1.3,
+      "depth_m": 1.25
+    },
+    {
+      "id": "i12",
+      "name": "Ab crunch",
+      "icon": "ab-crunch",
+      "category": "machine",
+      "x_m": 7.45,
+      "y_m": 6.15,
+      "width_m": 1.35,
+      "depth_m": 1.1
+    },
+    {
+      "id": "i13",
+      "name": "Leg curl",
+      "icon": "leg-curl",
+      "category": "machine",
+      "x_m": 10,
+      "y_m": 4,
+      "width_m": 1.25,
+      "depth_m": 1.15
+    },
+    {
+      "id": "i14",
+      "name": "Leg extension",
+      "icon": "leg-extension",
+      "category": "machine",
+      "x_m": 10.05,
+      "y_m": 5.5,
+      "width_m": 1.25,
+      "depth_m": 1.2
+    },
+    {
+      "id": "i15",
+      "name": "Chest press",
+      "icon": "chest-press",
+      "category": "machine",
+      "x_m": 14.75,
+      "y_m": 5.3,
+      "width_m": 1.1,
+      "depth_m": 1.4
+    },
+    {
+      "id": "i16",
+      "name": "Lying leg curl",
+      "icon": "lying-leg-curl",
+      "category": "machine",
+      "x_m": 12.9,
+      "y_m": 8.3,
+      "width_m": 2.1,
+      "depth_m": 0.85
+    },
+    {
+      "id": "i17",
+      "name": "Hip adductor",
+      "icon": "hip-adductor",
+      "category": "machine",
+      "x_m": 11.1,
+      "y_m": 7.9,
+      "width_m": 1.1,
+      "depth_m": 1.2
+    },
+    {
+      "id": "i18",
+      "name": "Half rack",
+      "icon": "half-rack",
+      "category": "free",
+      "x_m": 1,
+      "y_m": 9.1,
+      "width_m": 2.3,
+      "depth_m": 1.25
+    },
+    {
+      "id": "i19",
+      "name": "Dumbbell rack",
+      "icon": "dumbbell-rack",
+      "category": "free",
+      "x_m": 4.4,
+      "y_m": 9.2,
+      "width_m": 2.8,
+      "depth_m": 1.15
+    },
+    {
+      "id": "i20",
+      "name": "Roman chair",
+      "icon": "roman-chair",
+      "category": "free",
+      "x_m": 7.4,
+      "y_m": 9.2,
+      "width_m": 0.8,
+      "depth_m": 1.15
+    },
+    {
+      "id": "i21",
+      "name": "Bench",
+      "icon": "bench",
+      "category": "free",
+      "x_m": 3.2,
+      "y_m": 7.15,
+      "width_m": 0.7,
+      "depth_m": 1.2
+    },
+    {
+      "id": "i22",
+      "name": "Preacher curl",
+      "icon": "preacher-curl",
+      "category": "free",
+      "x_m": 4.3,
+      "y_m": 6.2,
+      "width_m": 1.35,
+      "depth_m": 0.8
+    },
+    {
+      "id": "i23",
+      "name": "Aerobic step",
+      "icon": "aerobic-step",
+      "category": "free",
+      "x_m": 2.35,
+      "y_m": 7.15,
+      "width_m": 0.65,
+      "depth_m": 1.2
+    },
+    {
+      "id": "i24",
+      "name": "Cubbies",
+      "icon": "",
+      "category": "facility",
+      "x_m": 11,
+      "y_m": 9.3,
+      "width_m": 4.85,
+      "depth_m": 1.1
+    },
+    {
+      "id": "p1",
+      "name": "Pillar",
+      "icon": "",
+      "category": "structure",
+      "x_m": 8.95,
+      "y_m": 4.2,
+      "width_m": 0.55,
+      "depth_m": 2.4
+    },
+    {
+      "id": "d1",
+      "name": "Main door",
+      "icon": "",
+      "category": "door",
+      "x_m": 9.6,
+      "y_m": 9.3,
+      "width_m": 1.2,
+      "depth_m": 1.2
+    }
+  ]
+}

@@ -1,0 +1,704 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F6F6F4">
+<meta name="description" content="Log your sets on a map of your gym.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Gym Floor">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font-size:14px;-webkit-tap-highlight-color:transparent}img{max-width:100%}</style>
+</head>
+<body>
+<title>Gym Floor Progress</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap">
+<style>
+/* Layout: one continuous scroll — greeting, floor plan, machine log (inline), timer, month stats, diary calendar band, workout cards, settings. */
+:root{
+  --bg:#F6F6F4; --card:#FFFFFF; --ink:#1D1F1E; --muted:#6E716F; --line:#E3E8E6;
+  --sage:#6b7f7a; --sage-ink:#24473B; --cal-ink:#2A3F38; --cal-mute:#B5BAB7;
+  /* sage usage ramp: pale to dark */
+  --b0:#E4EBE9; --b1:#BCCBC7; --b2:#8FA39E; --b3:#5E726D; --b4:#2C3936;
+  --font:"Heebo",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --gl:max(16px,env(safe-area-inset-left,0px)); --gr:max(16px,env(safe-area-inset-right,0px));
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{background:var(--bg);color:var(--ink);font-family:var(--font)}
+body{padding-left:var(--gl);padding-right:var(--gr)}
+button{font-family:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--sage-ink);outline-offset:2px}
+.app{max-width:460px;margin:0 auto;padding-block:14px 90px;display:flex;flex-direction:column;gap:28px}
+h2{margin:0 0 12px;font-size:21px;font-weight:800;text-wrap:balance}
+.card{background:var(--card);border-radius:18px;box-shadow:0 1px 2px rgba(30,30,30,.04),0 4px 18px rgba(30,30,30,.04)}
+
+.hdr{display:flex;align-items:center;gap:12px}
+.avatar{width:46px;height:46px;border-radius:50%;background:var(--sage);color:#fff;display:grid;place-items:center;font-weight:700;font-size:19px;flex:none}
+.hdr h1{margin:0;font-size:24px;font-weight:800;line-height:1.1}
+.hdr p{margin:2px 0 0;color:var(--muted);font-size:14px}
+.hdr .sp{flex:1}
+.iconbtn{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center}
+
+/* map */
+.mapcard{padding:12px 6px 14px}
+.maptools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 2px 8px}
+.maptools .sp{flex:1}
+.pill{border:none;border-radius:999px;background:var(--sage);color:#fff;font-size:13.5px;font-weight:600;padding:8px 14px;display:inline-flex;align-items:center;gap:6px}
+.pill.ghost{background:transparent;color:var(--sage-ink);border:1px solid var(--line)}
+.pill.light{background:#EEF1EF;color:var(--sage-ink)}
+.pill[disabled]{opacity:.45;cursor:default}
+.chip-demo{font-size:12px;color:var(--b3);background:var(--b0);border-radius:999px;padding:4px 10px;font-weight:600}
+.mapwrap{overflow-x:auto;border-radius:12px;-webkit-overflow-scrolling:touch}
+#map{width:100%;height:auto;display:block;user-select:none;-webkit-user-select:none}
+#map.zoomed{width:230%}
+#map.editing{touch-action:none}
+#map .eq{cursor:pointer}
+#map .eq:hover .tile{filter:brightness(.97)}
+#map .lbl{font-size:13px;fill:#4F5F5B;font-weight:500;pointer-events:none}
+#map .dim{opacity:.25}
+.banner{display:flex;align-items:center;gap:10px;background:#EEF1EF;color:var(--sage-ink);border-radius:12px;padding:8px 10px 8px 12px;font-size:13.5px;margin-bottom:8px}
+.banner .sp{flex:1}
+.banner button{border:none;background:var(--card);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600}
+.legend{margin:12px 4px 0;display:flex;align-items:center;gap:10px;font-size:12px;color:var(--muted)}
+.legend .ramp{flex:1}
+.legend .bar{height:10px;border-radius:999px;background:linear-gradient(90deg,var(--b0),var(--b1) 30%,var(--b2) 58%,var(--b3) 82%,var(--b4))}
+.legend .ticks{display:flex;justify-content:space-between;margin-top:3px;font-variant-numeric:tabular-nums}
+.unused{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.unused i{width:14px;height:12px;border-radius:3px;background:#fff;box-shadow:inset 0 0 0 1.5px #C9D3D0}
+.cats{display:flex;gap:12px;flex-wrap:wrap;margin:8px 4px 0;font-size:12px;color:var(--muted)}
+.cats span{display:inline-flex;align-items:center;gap:5px}
+.cats i{width:12px;height:12px;border-radius:3px;border:2px solid;background:#fff}
+.hint{font-size:12.5px;color:var(--muted);margin:8px 4px 0}
+
+/* machine panel */
+.panel{padding:16px}
+.sh-top{display:flex;align-items:center;gap:12px}
+.sh-top .x{margin-left:auto;border:none;background:#E9EDEC;width:34px;height:34px;border-radius:50%;font-size:18px;flex:none}
+.sh-top h3{margin:0;font-size:20px;font-weight:800}
+.sh-top .sub{font-size:13.5px;color:var(--muted)}
+.tilebig{width:54px;height:54px;border-radius:12px;flex:none;display:grid;place-items:center}
+.prog{margin:14px 0 4px}
+.prog .track{height:8px;border-radius:999px;background:#E6ECEA;overflow:hidden}
+.prog .fill{height:100%;border-radius:999px}
+.prog .cap{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-top:5px}
+.sec{margin-top:18px}
+.lab{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:8px}
+.grp{font-size:12.5px;font-weight:700;color:var(--sage-ink);margin:10px 0 6px}
+.grp:first-child{margin-top:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 12px;font-size:13.5px}
+.chip.on{background:var(--sage-ink);border-color:var(--sage-ink);color:#fff;font-weight:600}
+.logbox{background:#F5F7F6;border-radius:16px;padding:14px}
+.logdate{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--muted);margin-bottom:12px}
+.logdate input{font-family:inherit;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:5px 8px;background:#fff;color:var(--ink)}
+.steppers{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stepper{background:var(--card);border-radius:14px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.stepper span{font-size:12px;color:var(--muted)}
+.stepper .row{display:flex;align-items:center;gap:6px;width:100%}
+.stepper button{border:none;background:#EFF2F1;width:36px;height:36px;border-radius:10px;font-size:20px;flex:none}
+.stepper input{flex:1;min-width:0;width:100%;text-align:center;border:none;background:transparent;font-size:22px;font-weight:800;font-family:inherit;font-variant-numeric:tabular-nums;color:var(--ink)}
+.addset{margin-top:12px;width:100%;border:none;border-radius:14px;background:var(--sage-ink);color:#fff;font-size:16px;font-weight:700;padding:13px}
+.prefill{font-size:12.5px;color:var(--muted);margin-top:8px;text-align:center}
+.autorest{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:13.5px}
+.autorest span{flex:1}
+.setlist{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+.setrow{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:14px}
+.setrow .n{width:24px;height:24px;border-radius:50%;background:var(--b0);color:var(--b3);font-size:12px;font-weight:700;display:grid;place-items:center;flex:none}
+.setrow .v{flex:1;font-variant-numeric:tabular-nums;font-weight:600}
+.setrow .ex{color:var(--muted);font-weight:400;font-size:12.5px}
+.setrow button{border:none;background:none;color:#9AA5A2;font-size:18px;width:28px;height:28px}
+.pr{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi{background:#F3F5F4;border-radius:12px;padding:9px 10px}
+.kpi b{display:block;font-size:17px;font-variant-numeric:tabular-nums}
+.kpi span{font-size:11.5px;color:var(--muted)}
+.pr .kpi{background:var(--card);border:1px solid var(--line)}
+.spark{margin-top:10px;border:1px solid var(--line);border-radius:14px;padding:12px 12px 8px;background:#fff}
+.spark svg{width:100%;height:auto;display:block}
+.spark text{font-size:10px;fill:var(--muted)}
+
+/* timer */
+.timer{padding:16px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:#EFF2F1;border-radius:12px;padding:3px;width:100%}
+.seg button{border:none;background:transparent;border-radius:10px;padding:8px;font-size:14px;font-weight:600;color:var(--muted)}
+.seg button.on{background:var(--card);color:var(--sage-ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.dial{position:relative;width:200px;height:200px;max-width:100%}
+.dial svg{width:100%;height:100%;transform:rotate(-90deg)}
+.dial .read{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.dial .read b{font-size:46px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.01em;line-height:1}
+.dial .read span{font-size:13px;color:var(--muted);margin-top:4px}
+.dial.done .read b{color:var(--b2)}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+.dial.done{animation:pulse .6s ease-in-out 3}
+.presets{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.tctl{display:flex;gap:10px;align-items:center;justify-content:center;width:100%}
+.tctl .round{width:56px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:700;font-size:14px}
+.tctl .main{flex:1;max-width:180px;height:48px;border:none;border-radius:14px;background:var(--sage-ink);color:#fff;font-size:16px;font-weight:700}
+.tnote{font-size:12.5px;color:var(--muted);text-align:center}
+.floatt{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:40;background:var(--sage-ink);color:#fff;border:none;border-radius:999px;padding:10px 18px;font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;box-shadow:0 6px 20px rgba(20,40,32,.28);display:flex;gap:8px;align-items:center}
+.floatt.done{background:var(--b2)}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{padding:14px 8px 12px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.stat .ic{width:44px;height:44px;border-radius:50%;background:var(--sage);display:grid;place-items:center}
+.stat b{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1}
+.stat span{font-size:12.5px;color:var(--muted);line-height:1.2}
+
+/* calendar band — styled after the gym app */
+.band{background:var(--card);margin-left:calc(-1*var(--gl));margin-right:calc(-1*var(--gr));padding:18px var(--gr) 10px var(--gl);border-bottom:1px solid var(--line)}
+.band-in{max-width:460px;margin:0 auto}
+.calhead{display:flex;align-items:center;justify-content:space-between;margin:0 0 14px}
+.calhead b{font-size:22px;font-weight:800;color:var(--sage-ink)}
+.calhead button{border:none;background:none;width:40px;height:40px;display:grid;place-items:center;color:var(--sage-ink)}
+.grid7{display:grid;grid-template-columns:repeat(7,1fr);row-gap:6px;text-align:center}
+.dow{font-size:15px;color:var(--cal-mute);padding-bottom:6px}
+.day{border:none;background:transparent;height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:19px;color:var(--cal-ink);font-variant-numeric:tabular-nums;padding:0;position:relative}
+.day .num{width:42px;height:42px;border-radius:50%;display:grid;place-items:center}
+.day .dot{position:absolute;bottom:0;width:6px;height:6px;border-radius:50%}
+.day.other{color:var(--cal-mute)}
+.day.today .num{font-weight:800;box-shadow:inset 0 0 0 1.5px var(--sage-ink)}
+.day.sel .num{background:var(--sage-ink);color:#fff;font-weight:600;box-shadow:none}
+.handle{width:42px;height:5px;border-radius:5px;background:#D6D9D7;margin:12px auto 2px}
+
+/* workout list */
+.dayhead{display:flex;align-items:flex-start;gap:10px}
+.dayhead h3{margin:0;font-size:19px;font-weight:800}
+.dayhead .sub{color:var(--muted);font-size:13.5px;margin-top:2px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.kpis .kpi{background:var(--card)}
+.wlist{display:flex;flex-direction:column;gap:10px}
+.wcard{display:flex;gap:12px;padding:12px;align-items:flex-start;cursor:pointer;border:none;text-align:left;width:100%;font-family:inherit}
+.wtile{width:56px;height:56px;border-radius:13px;flex:none;display:grid;place-items:center}
+.wbody{flex:1;min-width:0}
+.wname{font-weight:700;font-size:15.5px;margin:2px 0 4px}
+.exrow{display:flex;flex-direction:column;gap:4px;margin-top:6px}
+.exrow .en{color:var(--muted);font-size:13px}
+.exrow .sets{display:flex;flex-wrap:wrap;gap:4px}
+.tag{background:#EEF2F1;border-radius:7px;padding:1px 7px;font-variant-numeric:tabular-nums;font-size:12.5px;white-space:nowrap}
+.empty{color:var(--muted);font-size:14px;padding:14px;text-align:center}
+
+/* settings */
+.settings-list{display:flex;flex-direction:column;gap:10px}
+.switch{display:flex;align-items:center;gap:12px;padding:14px}
+.switch .t{flex:1;min-width:0}
+.switch .t b{display:block;font-size:15px}
+.switch .t span{font-size:13px;color:var(--muted)}
+.tgl{width:50px;height:30px;border-radius:999px;border:none;background:#D3DAD8;position:relative;flex:none;transition:background .15s}
+.tgl::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:left .15s}
+.tgl[aria-checked="true"]{background:var(--sage-ink)}
+.tgl[aria-checked="true"]::after{left:23px}
+select{font-family:inherit;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:6px 8px;background:#fff;color:var(--ink)}
+.danger{border:1px solid #E5C9C0;background:#FFF8F5;color:#8C3B22;border-radius:12px;padding:10px 14px;font-weight:600;font-size:14px}
+.note{font-size:12.5px;color:var(--muted);line-height:1.45}
+@media (prefers-reduced-motion:reduce){.dial.done{animation:none}}
+</style>
+
+<div class="app">
+  <header class="hdr">
+    <div class="avatar" aria-hidden="true">G</div>
+    <div><h1>Hi Gilad!</h1><p id="todayLine"></p></div>
+    <div class="sp"></div>
+    <button class="iconbtn" id="toSettings" aria-label="Settings">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#24473B" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+    </button>
+  </header>
+
+  <section id="secMap">
+    <h2>Gym floor</h2>
+    <div class="card mapcard">
+      <div class="maptools" id="maptools"></div>
+      <div id="banner"></div>
+      <div class="mapwrap"><svg id="map" role="img" aria-label="Floor plan of the gym. Each machine is shaded by how many days you used it."></svg></div>
+      <div class="legend">
+        <span class="unused"><i></i>Not used yet</span>
+        <div class="ramp"><div class="bar"></div><div class="ticks"><span>1</span><span>10</span><span>25</span><span>50 days</span></div></div>
+      </div>
+      <p class="hint" id="maphint"></p>
+    </div>
+  </section>
+
+  <section id="secPanel" hidden></section>
+
+  <section id="secTimer">
+    <h2>Timer</h2>
+    <div class="card timer" id="timer"></div>
+  </section>
+
+  <section>
+    <h2>This month</h2>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <section id="secCal">
+    <h2>Diary</h2>
+    <div class="band"><div class="band-in" id="cal"></div></div>
+  </section>
+
+  <section id="summary" style="margin-top:-12px"></section>
+
+  <section id="secSettings">
+    <h2>Settings</h2>
+    <div class="settings-list" id="settings"></div>
+  </section>
+</div>
+<button class="floatt" id="floatt" hidden></button>
+
+<script>
+/* ---------- floor plan (from gym-floor-plan.json), shown rotated so north is up ---------- */
+const START_DEMO=false;
+const ICONS={"ab-crunch":"<path d=\"M22 58 V30 Q22 12 40 12 H80 Q98 12 98 30 V58\" stroke=\"currentColor\" stroke-width=\"9.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><rect x=\"35\" y=\"26\" width=\"15\" height=\"34\" rx=\"7.5\" fill=\"currentColor\"/><rect x=\"70\" y=\"26\" width=\"15\" height=\"34\" rx=\"7.5\" fill=\"currentColor\"/><rect x=\"32\" y=\"70\" width=\"56\" height=\"12.7\" rx=\"6.35\" fill=\"currentColor\"/><rect x=\"24\" y=\"97\" width=\"27\" height=\"12.7\" rx=\"6.35\" fill=\"currentColor\"/><rect x=\"69\" y=\"97\" width=\"27\" height=\"12.7\" rx=\"6.35\" fill=\"currentColor\"/><path d=\"M13.5 119.75 L106.5 119.75\" stroke=\"currentColor\" stroke-width=\"9.5\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M60 92 L60 119.75\" stroke=\"currentColor\" stroke-width=\"9.5\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M55.25 111 V115 H51.25 A4 4 0 0 0 55.25 111 Z\" fill=\"currentColor\"/><path d=\"M64.75 111 V115 H68.75 A4 4 0 0 1 64.75 111 Z\" fill=\"currentColor\"/>","aerobic-step":"<rect x=\"12\" y=\"86\" width=\"96\" height=\"14\" rx=\"7.0\" fill=\"currentColor\"/><rect x=\"14\" y=\"92\" width=\"13\" height=\"32.5\" rx=\"6.5\" fill=\"currentColor\"/><rect x=\"93\" y=\"92\" width=\"13\" height=\"32.5\" rx=\"6.5\" fill=\"currentColor\"/>","bench":"<rect x=\"24\" y=\"70\" width=\"72\" height=\"17\" rx=\"8.5\" fill=\"currentColor\"/><path d=\"M20 119.75 L100 119.75\" stroke=\"currentColor\" stroke-width=\"9.5\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M60 95 L60 119.75\" stroke=\"currentColor\" stroke-width=\"9.5\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M55.25 111 V115 H51.25 A4 4 0 0 0 55.25 111 Z\" fill=\"currentColor\"/><path d=\"M64.75 111 V115 H68.75 A4 4 0 0 1 64.75 111 Z\" fill=\"currentColor\"/>","cable-crossover":"<path d=\"M20 119.75 V15 H100 V119.75\" stroke=\"currentColor\" stroke-width=\"9.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M13.5 119.75 L106.5 119.75\" stroke=\"currentColor\" stroke-width=\"9.5\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M15.25 111 V115 H11.25 A4 4 0 0 0 15.25 111 Z\" fill=\"currentColor\"/><path d=\"M24.75 111 V115 H28.75 A4 4 0 0 1 24.75 111 Z\" fill=\"currentColor\"/><path d=\"M95.25 111 V115 H91.25 A4 4 0 0 0 95.25 111 Z\" fill=\"currentColor\"/><path d=\"M104.75 111 V115 H108.75 A4 4 0 0 1 104.75 111 Z\" fill=\"currentColor\"/><rect x=\"33.0\" y=\"54\" width=\"14\" height=\"28\" rx=\"7.0\" fill=\"currentColor\"/><rect x=\"73.0\" y=\"54\" width=\"14\" height=\"28\" rx=\"7.0\" fill=\"currentColor\"/>","chest-press":"<path d=\"M22.25 16.75 L97.75 16.75\" stroke=\"currentColor\" stroke-width=\"9.5\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M24 18 C17 25 15.5 36 15.5 50\" stroke=\"currentColor\" stroke-width=\"9.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M96 18 C103 25 104.5 36 104.5 50\" stroke=\"currentColor\" stroke-width=\"9.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><rect x=\"8.5\" y=\"58\" width=\"14\" height=\"28\" rx=\"7.0\" fill=\"currentColor\"/><rect x=\"97.5\" y=\"58\" width=\"14\" height=\"28\" rx=\"7.0\" fill=\"currentColor\"/><rect x=\"44\" y=\"31\" width=\"32\" height=\"46\" rx=\"10.8\" fill=\"currentColor\"/><rect x=\"32\" y=\"80.5\" width=\"56\" height=\"12.7\" rx=\"6.35\" fill=\"currentColor\"/><path d=\"M13.5 119.75 L106.5 119.75\" stroke=\"currentColor\" stroke-width=\"9.5\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M60 101 L60 119.75\" stroke=\"currentColor\" stroke-width=\"9.5\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M55.25 111 V115 H51.25 A4 4 0 0 0 55.25 111 Z\" fill=\"currentColor\"/><path d=\"M64.75 111 V115 H68.75 A4 4 0 0 1 64.75 111 Z\" fill=\"currentColor\"/>","dumbbell-rack":"<path d=\"M14 119.75 V44 Q14 34 24 34 H96 Q106 34 106 44 V119.75\" stroke=\"currentColor\" stroke-width=\"9.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M14 66 L106 66\" stroke=\"currentColor\" stroke-width=\"9.5\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M14 102 L106 102\" stroke=\"currentColor\" stroke-width=\"9.5\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M8 119.75 L112 119.75\" stroke=\"currentColor\" stroke-width=\"9.5\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M9.25 111 V115 H5.25 A4 4 0 0 0 9.25 111 Z\" fill=\"currentColor\"/><path d=\"M18.75 111 V115 H22.75 A4 4 0 0 1 18.75 111 Z\" fill=\"currentColor\"/><path d=\"M101.25 111 V115 H97.25 A4 4 0 0 0 101.25 111 Z\" fill=\"currentColor\"/><path d=\"M110.75 111 V115 H114.75 A4 4 0 0 1 110.75 111 Z\" fill=\"currentColor\"/><rect x=\"25\" y=\"45\" width=\"13\" height=\"13\" rx=\"3.5\" fill=\"currentColor\"/><rect x=\"42.5\" y=\"45\" width=\"13\" height=\"13\" rx=\"3.5\" fill=\"currentColor\"/><rect x=\"64.5\" y=\"45\" width=\"13\" height=\"13\" rx=\"3.5\" fill=\"currentColor\"/><rect x=\"82\" y=\"45\" width=\"13\" height=\"13\" rx=\"3.5\" fill=\"currentColor\"/><rect x=\"22\" y=\"74\" width=\"16\" height=\"20\" rx=\"4\" fill=\"currentColor\"/><rect x=\"41.5\" y=\"74\" width=\"16\" height=\"20\" rx=\"4\" fill=\"currentColor\"/><rect x=\"62.5\" y=\"74\" width=\"16\" height=\"20\" rx=\"4\" fill=\"currentColor\"/><rect x=\"82\" y=\"74\" width=\"16\" height=\"20\" rx=\"4\" fill=\"currentColor\"/>","elliptical":"<rect x=\"21.0\" y=\"6\" width=\"14\" height=\"28\" rx=\"7.0\" fill=\"currentColor\"/><rect x=\"85.0\" y=\"6\" width=\"14\" height=\"28\" rx=\"7.0\" fill=\"currentColor\"/><path d=\"M28 42 L33 92\" stroke=\"currentColor\" stroke-width=\"9.5\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M92 42 L87 92\" stroke=\"currentColor\" stroke-width=\"9.5\" stroke-linecap=\"round\" fill=\"none\"/><rect x=\"46\" y=\"20\" width=\"28\" height=\"20\" rx=\"6\" fill=\"currentColor\"/><path d=\"M60 48 L60 72\" stroke=\"currentColor\" stroke-width=\"9.5\" stroke-linecap=\"round\" fill=\"none\"/><circle cx=\"60\" cy=\"93\" r=\"13\" fill=\"currentColor\"/><rect x=\"14\" y=\"100\" width=\"24\" height=\"9\" rx=\"4.5\" fill=\"currentColor\"/><rect x=\"82\" y=\"100\" width=\"24\" height=\"9\" rx=\"4.5\" fill=\"currentColor\"/><path d=\"M22 119.75 L98 119.75\" stroke=\"currentColor\" stroke-width=\"9.5\" stroke-linecap=\"round\" fill=\"none\"/>","half-rack":"<path d=\"M26 119.75 V14 H94 V119.75\" stroke=\"currentColor\" stroke-width=\"9.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M13.5 119.75 L106.5 119.75\" stroke=\"currentColor\" stroke-width=\"9.5\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M21.25 111 V115 H17.25 A4 4 0 0 0 21.25 111 Z\" fill=\"currentColor\"/><path d=\"M30.75 111 V115 H34.75 A4 4 0 0 1 30.75 111 Z\" fill=\"currentColor\"/><path d=\"M89.25 111 V115 H85.25 A4 4 0 0 0 89.25 111 Z\" fill=\"currentColor\"/><path d=\"M98.75 111 V115 H102.75 A4 4 0 0 1 98.75 111 Z\" fill=\"currentColor\"/><rect x=\"34\" y=\"42.25\" width=\"52\" height=\"9.5\" rx=\"4.75\" fill=\"currentColor\"/><rect x=\"4\" y=\"42.25\" width=\"13.5\" height=\"9.5\" rx=\"4.75\" fill=\"currentColor\"/><rect x=\"102.5\" y=\"42.25\" width=\"13.5\" height=\"9.5\" rx=\"4.75\" fill=\"currentColor\"/><rect x=\"6.5\" y=\"27\" width=\"9\" height=\"40\" rx=\"4.5\" fill=\"currentColor\"/><rect x=\"104.5\" y=\"27\" width=\"9\" height=\"40\" rx=\"4.5\" fill=\"currentColor\"/>","hip-adductor":"<rect x=\"44\" y=\"20\" width=\"32\" height=\"46\" rx=\"10.8\" fill=\"currentColor\"/><rect x=\"32\" y=\"71\" width=\"56\" height=\"12.7\" rx=\"6.35\" fill=\"currentColor\"/><rect x=\"11.0\" y=\"59\" width=\"14\" height=\"28\" rx=\"7.0\" fill=\"currentColor\" transform=\"rotate(16 18 73)\"/><rect x=\"95.0\" y=\"59\" width=\"14\" height=\"28\" rx=\"7.0\" fill=\"currentColor\" transform=\"rotate(-16 102 73)\"/><path d=\"M13.5 119.75 L106.5 119.75\" stroke=\"currentColor\" stroke-width=\"9.5\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M60 93 L60 119.75\" stroke=\"currentColor\" stroke-width=\"9.5\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M55.25 111 V115 H51.25 A4 4 0 0 0 55.25 111 Z\" fill=\"currentColor\"/><path d=\"M64.75 111 V115 H68.75 A4 4 0 0 1 64.75 111 Z\" fill=\"currentColor\"/>","lat-pulldown":"<path d=\"M24.75 12.75 L95.25 12.75\" stroke=\"currentColor\" stroke-width=\"9.5\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M24 42 Q24 30 36 30 H84 Q96 30 96 42\" stroke=\"currentColor\" stroke-width=\"9.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><rect x=\"31\" y=\"56\" width=\"27\" height=\"12.7\" rx=\"6.35\" fill=\"currentColor\"/><rect x=\"62\" y=\"56\" width=\"27\" height=\"12.7\" rx=\"6.35\" fill=\"currentColor\"/><rect x=\"32\" y=\"74\" width=\"56\" height=\"12.7\" rx=\"6.35\" fill=\"currentColor\"/><path d=\"M13.5 119.75 L106.5 119.75\" stroke=\"currentColor\" stroke-width=\"9.5\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M60 95 L60 119.75\" stroke=\"currentColor\" stroke-width=\"9.5\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M55.25 111 V115 H51.25 A4 4 0 0 0 55.25 111 Z\" fill=\"currentColor\"/><path d=\"M64.75 111 V115 H68.75 A4 4 0 0 1 64.75 111 Z\" fill=\"currentColor\"/>","leg-curl":"<rect x=\"44\" y=\"16\" width=\"32\" height=\"46\" rx=\"10.8\" fill=\"currentColor\"/><rect x=\"32\" y=\"70\" width=\"56\" height=\"12.7\" rx=\"6.35\" fill=\"currentColor\"/><rect x=\"32\" y=\"91\" width=\"56\" height=\"12.7\" rx=\"6.35\" fill=\"currentColor\"/><path d=\"M13.5 119.75 L106.5 119.75\" stroke=\"currentColor\" stroke-width=\"9.5\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M60 112 L60 119.75\" stroke=\"currentColor\" stroke-width=\"9.5\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M55.25 111 V115 H51.25 A4 4 0 0 0 55.25 111 Z\" fill=\"currentColor\"/><path d=\"M64.75 111 V115 H68.75 A4 4 0 0 1 64.75 111 Z\" fill=\"currentColor\"/>","leg-extension":"<rect x=\"44\" y=\"16\" width=\"32\" height=\"46\" rx=\"10.8\" fill=\"currentColor\"/><rect x=\"32\" y=\"66\" width=\"56\" height=\"12.7\" rx=\"6.35\" fill=\"currentColor\"/><rect x=\"10.0\" y=\"58\" width=\"14\" height=\"28\" rx=\"7.0\" fill=\"currentColor\"/><rect x=\"96.0\" y=\"58\" width=\"14\" height=\"28\" rx=\"7.0\" fill=\"currentColor\"/><rect x=\"24\" y=\"94\" width=\"27\" height=\"12.7\" rx=\"6.35\" fill=\"currentColor\"/><rect x=\"69\" y=\"94\" width=\"27\" height=\"12.7\" rx=\"6.35\" fill=\"currentColor\"/><path d=\"M13.5 119.75 L106.5 119.75\" stroke=\"currentColor\" stroke-width=\"9.5\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M60 90 L60 119.75\" stroke=\"currentColor\" stroke-width=\"9.5\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M55.25 111 V115 H51.25 A4 4 0 0 0 55.25 111 Z\" fill=\"currentColor\"/><path d=\"M64.75 111 V115 H68.75 A4 4 0 0 1 64.75 111 Z\" fill=\"currentColor\"/>","leg-hip-rotary":"<rect x=\"44\" y=\"22\" width=\"32\" height=\"46\" rx=\"10.8\" fill=\"currentColor\"/><rect x=\"32\" y=\"72\" width=\"56\" height=\"12.7\" rx=\"6.35\" fill=\"currentColor\"/><rect x=\"11.5\" y=\"60\" width=\"14\" height=\"28\" rx=\"7.0\" fill=\"currentColor\"/><rect x=\"94.5\" y=\"60\" width=\"14\" height=\"28\" rx=\"7.0\" fill=\"currentColor\"/><path d=\"M30.75 119.75 L89.25 119.75\" stroke=\"currentColor\" stroke-width=\"9.5\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M60 94 L60 119.75\" stroke=\"currentColor\" stroke-width=\"9.5\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M55.25 111 V115 H51.25 A4 4 0 0 0 55.25 111 Z\" fill=\"currentColor\"/><path d=\"M64.75 111 V115 H68.75 A4 4 0 0 1 64.75 111 Z\" fill=\"currentColor\"/>","leg-press":"<rect x=\"44\" y=\"4\" width=\"32\" height=\"46\" rx=\"10.8\" fill=\"currentColor\"/><rect x=\"30\" y=\"56\" width=\"60\" height=\"38\" rx=\"9\" fill=\"currentColor\"/><rect x=\"8.5\" y=\"61\" width=\"14\" height=\"28\" rx=\"7.0\" fill=\"currentColor\"/><rect x=\"97.5\" y=\"61\" width=\"14\" height=\"28\" rx=\"7.0\" fill=\"currentColor\"/><path d=\"M13.5 119.75 L106.5 119.75\" stroke=\"currentColor\" stroke-width=\"9.5\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M60 103 L60 119.75\" stroke=\"currentColor\" stroke-width=\"9.5\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M55.25 111 V115 H51.25 A4 4 0 0 0 55.25 111 Z\" fill=\"currentColor\"/><path d=\"M64.75 111 V115 H68.75 A4 4 0 0 1 64.75 111 Z\" fill=\"currentColor\"/>","lying-leg-curl":"<rect x=\"32\" y=\"46\" width=\"56\" height=\"12.7\" rx=\"6.35\" fill=\"currentColor\"/><rect x=\"24\" y=\"64\" width=\"72\" height=\"17\" rx=\"8.5\" fill=\"currentColor\"/><rect x=\"6.0\" y=\"58\" width=\"14\" height=\"28\" rx=\"7.0\" fill=\"currentColor\"/><rect x=\"100.0\" y=\"58\" width=\"14\" height=\"28\" rx=\"7.0\" fill=\"currentColor\"/><path d=\"M13.5 119.75 L106.5 119.75\" stroke=\"currentColor\" stroke-width=\"9.5\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M60 90 L60 119.75\" stroke=\"currentColor\" stroke-width=\"9.5\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M55.25 111 V115 H51.25 A4 4 0 0 0 55.25 111 Z\" fill=\"currentColor\"/><path d=\"M64.75 111 V115 H68.75 A4 4 0 0 1 64.75 111 Z\" fill=\"currentColor\"/>","preacher-curl":"<rect x=\"29\" y=\"20\" width=\"62\" height=\"38\" rx=\"10\" fill=\"currentColor\"/><rect x=\"4\" y=\"65.25\" width=\"112\" height=\"9.5\" rx=\"4.75\" fill=\"currentColor\"/><rect x=\"6.5\" y=\"50\" width=\"9\" height=\"40\" rx=\"4.5\" fill=\"currentColor\"/><rect x=\"104.5\" y=\"50\" width=\"9\" height=\"40\" rx=\"4.5\" fill=\"currentColor\"/><path d=\"M24 119.75 L96 119.75\" stroke=\"currentColor\" stroke-width=\"9.5\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M60 84 L60 119.75\" stroke=\"currentColor\" stroke-width=\"9.5\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M55.25 111 V115 H51.25 A4 4 0 0 0 55.25 111 Z\" fill=\"currentColor\"/><path d=\"M64.75 111 V115 H68.75 A4 4 0 0 1 64.75 111 Z\" fill=\"currentColor\"/>","roman-chair":"<rect x=\"31\" y=\"36\" width=\"27\" height=\"12.7\" rx=\"6.35\" fill=\"currentColor\"/><rect x=\"62\" y=\"36\" width=\"27\" height=\"12.7\" rx=\"6.35\" fill=\"currentColor\"/><path d=\"M60 58 L60 75\" stroke=\"currentColor\" stroke-width=\"9.5\" stroke-linecap=\"round\" fill=\"none\"/><rect x=\"32\" y=\"84\" width=\"56\" height=\"12.7\" rx=\"6.35\" fill=\"currentColor\"/><path d=\"M24 119.75 L96 119.75\" stroke=\"currentColor\" stroke-width=\"9.5\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M60 105 L60 119.75\" stroke=\"currentColor\" stroke-width=\"9.5\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M55.25 111 V115 H51.25 A4 4 0 0 0 55.25 111 Z\" fill=\"currentColor\"/><path d=\"M64.75 111 V115 H68.75 A4 4 0 0 1 64.75 111 Z\" fill=\"currentColor\"/>","rower":"<rect x=\"38\" y=\"6\" width=\"44\" height=\"9.5\" rx=\"4.75\" fill=\"currentColor\"/><path d=\"M60 26 L60 64\" stroke=\"currentColor\" stroke-width=\"9.5\" stroke-linecap=\"round\" fill=\"none\"/><circle cx=\"60\" cy=\"94\" r=\"15\" fill=\"currentColor\"/><path d=\"M30 119.75 L90 119.75\" stroke=\"currentColor\" stroke-width=\"9.5\" stroke-linecap=\"round\" fill=\"none\"/>","seated-row":"<rect x=\"44\" y=\"22\" width=\"32\" height=\"34\" rx=\"10\" fill=\"currentColor\"/><rect x=\"32\" y=\"62\" width=\"56\" height=\"12.7\" rx=\"6.35\" fill=\"currentColor\"/><rect x=\"8.5\" y=\"50\" width=\"14\" height=\"28\" rx=\"7.0\" fill=\"currentColor\"/><rect x=\"97.5\" y=\"50\" width=\"14\" height=\"28\" rx=\"7.0\" fill=\"currentColor\"/><path d=\"M13.5 119.75 Q15.5 104 15.5 87\" stroke=\"currentColor\" stroke-width=\"9.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M106.5 119.75 Q104.5 104 104.5 87\" stroke=\"currentColor\" stroke-width=\"9.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M13.5 119.75 L106.5 119.75\" stroke=\"currentColor\" stroke-width=\"9.5\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M60 84 L60 119.75\" stroke=\"currentColor\" stroke-width=\"9.5\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M55.25 111 V115 H51.25 A4 4 0 0 0 55.25 111 Z\" fill=\"currentColor\"/><path d=\"M64.75 111 V115 H68.75 A4 4 0 0 1 64.75 111 Z\" fill=\"currentColor\"/>","shoulder-press":"<rect x=\"4.0\" y=\"6.0\" width=\"28\" height=\"14\" rx=\"7.0\" fill=\"currentColor\"/><rect x=\"88.0\" y=\"6.0\" width=\"28\" height=\"14\" rx=\"7.0\" fill=\"currentColor\"/><rect x=\"44\" y=\"22\" width=\"32\" height=\"22\" rx=\"9\" fill=\"currentColor\"/><rect x=\"44\" y=\"48\" width=\"32\" height=\"20\" rx=\"9\" fill=\"currentColor\"/><rect x=\"32\" y=\"72\" width=\"56\" height=\"12.7\" rx=\"6.35\" fill=\"currentColor\"/><path d=\"M13.5 119.75 L106.5 119.75\" stroke=\"currentColor\" stroke-width=\"9.5\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M60 93 L60 119.75\" stroke=\"currentColor\" stroke-width=\"9.5\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M55.25 111 V115 H51.25 A4 4 0 0 0 55.25 111 Z\" fill=\"currentColor\"/><path d=\"M64.75 111 V115 H68.75 A4 4 0 0 1 64.75 111 Z\" fill=\"currentColor\"/>","stair-climber":"<rect x=\"40\" y=\"6\" width=\"40\" height=\"20\" rx=\"6\" fill=\"currentColor\"/><path d=\"M23 38 V28 Q23 18 31 18\" stroke=\"currentColor\" stroke-width=\"9.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M97 38 V28 Q97 18 89 18\" stroke=\"currentColor\" stroke-width=\"9.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><path d=\"M23 51 L23 119.75\" stroke=\"currentColor\" stroke-width=\"9.5\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M97 51 L97 119.75\" stroke=\"currentColor\" stroke-width=\"9.5\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M13.5 119.75 L106.5 119.75\" stroke=\"currentColor\" stroke-width=\"9.5\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M18.25 111 V115 H14.25 A4 4 0 0 0 18.25 111 Z\" fill=\"currentColor\"/><path d=\"M27.75 111 V115 H31.75 A4 4 0 0 1 27.75 111 Z\" fill=\"currentColor\"/><path d=\"M92.25 111 V115 H88.25 A4 4 0 0 0 92.25 111 Z\" fill=\"currentColor\"/><path d=\"M101.75 111 V115 H105.75 A4 4 0 0 1 101.75 111 Z\" fill=\"currentColor\"/><rect x=\"36\" y=\"50\" width=\"48\" height=\"10\" rx=\"5.0\" fill=\"currentColor\"/><rect x=\"36\" y=\"66\" width=\"48\" height=\"10\" rx=\"5.0\" fill=\"currentColor\"/><rect x=\"36\" y=\"82\" width=\"48\" height=\"10\" rx=\"5.0\" fill=\"currentColor\"/><rect x=\"36\" y=\"98\" width=\"48\" height=\"10\" rx=\"5.0\" fill=\"currentColor\"/>","supported-row":"<rect x=\"12.0\" y=\"52\" width=\"14\" height=\"28\" rx=\"7.0\" fill=\"currentColor\"/><rect x=\"94.0\" y=\"52\" width=\"14\" height=\"28\" rx=\"7.0\" fill=\"currentColor\"/><rect x=\"44\" y=\"30\" width=\"32\" height=\"34\" rx=\"10\" fill=\"currentColor\"/><rect x=\"32\" y=\"72\" width=\"56\" height=\"12.7\" rx=\"6.35\" fill=\"currentColor\"/><path d=\"M13.5 119.75 L106.5 119.75\" stroke=\"currentColor\" stroke-width=\"9.5\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M60 93 L60 119.75\" stroke=\"currentColor\" stroke-width=\"9.5\" stroke-linecap=\"round\" fill=\"none\"/><path d=\"M55.25 111 V115 H51.25 A4 4 0 0 0 55.25 111 Z\" fill=\"currentColor\"/><path d=\"M64.75 111 V115 H68.75 A4 4 0 0 1 64.75 111 Z\" fill=\"currentColor\"/>","treadmill":"<rect x=\"30\" y=\"8\" width=\"60\" height=\"28\" rx=\"9\" fill=\"currentColor\"/><path d=\"M27 98 V56 Q27 44 39 44 H81 Q93 44 93 56 V98\" stroke=\"currentColor\" stroke-width=\"9.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" fill=\"none\"/><rect x=\"10\" y=\"107\" width=\"100\" height=\"14\" rx=\"7.0\" fill=\"currentColor\"/>"};
+const LAYOUT={"room":{"width_m":16,"depth_m":10.5,"north":"right"},"items":[{"id":"i1a","name":"Treadmill","icon":"treadmill","cat":"cardio","x":11.19,"y":0.17,"w":1.4,"h":2.3},{"id":"i1b","name":"Treadmill","icon":"treadmill","cat":"cardio","x":12.89,"y":0.17,"w":1.4,"h":2.3},{"id":"i2","name":"Elliptical","icon":"elliptical","cat":"cardio","x":14.61,"y":0.17,"w":1.3,"h":2.45},{"id":"i3","name":"Rower","icon":"rower","cat":"cardio","x":9.43,"y":0.17,"w":1.15,"h":1.65},{"id":"i4","name":"Stair climber","icon":"stair-climber","cat":"cardio","x":14.5,"y":3.23,"w":1.45,"h":1.54},{"id":"i5","name":"Seated row","icon":"seated-row","cat":"machine","x":0.17,"y":4.98,"w":1.48,"h":1.7},{"id":"i6","name":"Lat pulldown","icon":"lat-pulldown","cat":"machine","x":0.17,"y":2.97,"w":1.72,"h":1.61},{"id":"i7","name":"Leg press","icon":"leg-press","cat":"machine","x":0.15,"y":0.18,"w":2.45,"h":1.43},{"id":"i8","name":"Cable crossover","icon":"cable-crossover","cat":"machine","x":3.26,"y":0.18,"w":3.11,"h":1.58},{"id":"i9","name":"Leg & hip rotary","icon":"leg-hip-rotary","cat":"machine","x":6.88,"y":0.17,"w":1.3,"h":1.39},{"id":"i10","name":"Shoulder press","icon":"shoulder-press","cat":"machine","x":3.92,"y":3.37,"w":2.0,"h":1.3},{"id":"i11","name":"Supported row","icon":"supported-row","cat":"machine","x":7.23,"y":3.32,"w":1.4,"h":1.56},{"id":"i12","name":"Ab crunch","icon":"ab-crunch","cat":"machine","x":7.17,"y":6.14,"w":1.6,"h":1.45},{"id":"i13","name":"Leg curl","icon":"leg-curl","cat":"machine","x":9.99,"y":3.78,"w":1.65,"h":1.35},{"id":"i14","name":"Leg extension","icon":"leg-extension","cat":"machine","x":9.99,"y":5.49,"w":1.6,"h":1.49},{"id":"i15","name":"Chest press","icon":"chest-press","cat":"machine","x":14.5,"y":5.28,"w":1.45,"h":1.75},{"id":"i16","name":"Lying leg curl","icon":"lying-leg-curl","cat":"machine","x":13.05,"y":8.09,"w":2.26,"h":1.05},{"id":"i17","name":"Hip adductor","icon":"hip-adductor","cat":"machine","x":11.14,"y":7.64,"w":1.3,"h":1.45},{"id":"i18","name":"Half rack","icon":"half-rack","cat":"free","x":0.6,"y":8.74,"w":2.66,"h":1.61},{"id":"i19","name":"Dumbbell rack","icon":"dumbbell-rack","cat":"free","x":3.96,"y":9.0,"w":3.22,"h":1.35},{"id":"i20","name":"Roman chair","icon":"roman-chair","cat":"free","x":7.38,"y":9.11,"w":0.99,"h":1.24},{"id":"i21","name":"Bench","icon":"bench","cat":"free","x":3.15,"y":7.15,"w":0.7,"h":1.19},{"id":"i22","name":"Preacher curl","icon":"preacher-curl","cat":"free","x":4.27,"y":5.94,"w":1.7,"h":1.05},{"id":"i23","name":"Aerobic step","icon":"aerobic-step","cat":"free","x":2.31,"y":7.15,"w":0.64,"h":1.19},{"id":"i24","name":"Cubbies","icon":"","cat":"facility","x":10.99,"y":9.3,"w":4.86,"h":1.1},{"id":"p1","name":"Pillar","icon":"","cat":"structure","x":9.03,"y":4.44,"w":0.54,"h":1.95},{"id":"d1","name":"Main door","icon":"","cat":"door","x":9.6,"y":9.3,"w":1.2,"h":1.2}]};
+
+const S=60; // svg units per metre, as in the design pack
+const RW=LAYOUT.room.width_m, RH=LAYOUT.room.depth_m; // 16 × 10.5 m, north to the right
+const CABLE=[
+  {g:'Upper body',ex:['Chest press','Chest press + Lunge','High row','High row + Lunge','Shoulder press','Shoulder press + Squat','Low row','Low row + Lunge']},
+  {g:'Trunk',ex:['Trunk curl','Downward trunk rotation','Back extension','Upward trunk rotation','Trunk rotation','Trunk rotation + Side step']},
+  {g:'Lower body',ex:['Hip abduction','Hip abduction + Side step','Hip adduction','Hip adduction + Knee raise','Squat','Lunge + Knee lift']},
+];
+const EXR={
+  i1a:['Run','Walk','Incline walk'], i1b:['Run','Walk','Incline walk'], i2:['Elliptical'], i3:['Row'], i4:['Climb'],
+  i5:['Seated cable row','Close-grip row','Wide-grip row'], i6:['Wide-grip pulldown','Close-grip pulldown','Reverse-grip pulldown'],
+  i7:['Leg press','Calf press'], i8:CABLE, i9:['Glute kickback','Hip extension','Standing hip abduction','Knee raise'],
+  i10:['Shoulder press'], i11:['Chest-supported row','Rear delt row'], i12:['Crunch'], i13:['Seated leg curl'], i14:['Leg extension'],
+  i15:['Chest press','Incline-grip chest press'], i16:['Lying leg curl'], i17:['Hip adduction'],
+  i18:['Back squat','Front squat','Bench press','Overhead press','Rack pull','Pull-up','Hip thrust'],
+  i19:['Dumbbell bench press','Dumbbell shoulder press','Biceps curl','Hammer curl','Lateral raise','Walking lunge','Dumbbell row'],
+  i20:['Back extension','Weighted back extension','Side bend'],
+  i21:['Flat dumbbell press','Incline dumbbell press','Seated shoulder press','Seated curl','Step-up'],
+  i22:['EZ-bar preacher curl','Dumbbell preacher curl'], i23:['Step-up','Box step-over'],
+};
+const DISPLAY={i1a:'Treadmill 1',i1b:'Treadmill 2'};
+const DEV=['cardio','machine','free'];
+const EQ=LAYOUT.items.filter(i=>DEV.includes(i.cat)).map(i=>({...i,label:i.name,name:DISPLAY[i.id]||i.name,groups:Array.isArray(EXR[i.id]?.[0]?.ex)?EXR[i.id]:[{g:'',ex:EXR[i.id]||[i.name]}]}));
+EQ.forEach(e=>{e.ex=e.groups.flatMap(g=>g.ex)});
+const STATIC=LAYOUT.items.filter(i=>!DEV.includes(i.cat));
+const byId=Object.fromEntries(EQ.map(e=>[e.id,e]));
+const CATNAME={machine:'Strength machine',cardio:'Cardio',free:'Free weights'};
+const SAGE='#6b7f7a';
+// pack icons: white on the darker sage tiles, deep sage on the pale ones, faint sage outline when unused
+const glyphColor=n=>n<=0?'#B3C0BD':shadeT(n)<0.45?'#3F504C':'#FFFFFF';
+const tileFill=n=>shade(n)||'#FFFFFF';
+function iconSvg(e,n,px){return `<svg width="${px}" height="${Math.round(px*1.1)}" viewBox="0 0 120 132" style="color:${glyphColor(n)}" aria-hidden="true">${ICONS[e.icon]||''}</svg>`}
+function tileHTML(e,n,cls,px){return `<span class="${cls}" style="background:${tileFill(n)}${n>0?'':';box-shadow:inset 0 0 0 1.5px #C9D3D0'}">${iconSvg(e,n,px)}</span>`}
+
+/* ---------- storage ---------- */
+const KEY='gymfloor.v4';
+let state;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
+function load(){try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.sets)return s;for(const k of ['gymfloor.v3','gymfloor.v2']){const o=JSON.parse(localStorage.getItem(k));if(o&&o.sets)return{...o,layout:{}}}}catch(e){}return null}
+
+/* ---------- dates ---------- */
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const TODAY=iso(new Date());
+const daysBetween=(a,b)=>Math.round((parse(b)-parse(a))/864e5);
+const fmtDay=s=>parse(s).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+const fmtLong=s=>parse(s).toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
+const fmtNum=n=>Number.isInteger(n)?String(n):n.toFixed(1);
+const fmtSet=s=>s.min!=null?`${s.min} min${s.km?` · ${s.km} km`:''}`:`${s.w?fmtNum(s.w)+' kg':'BW'} × ${s.r}`;
+const mmss=t=>{t=Math.max(0,Math.ceil(t));return `${Math.floor(t/60)}:${pad(t%60)}`};
+const hmmss=t=>{t=Math.floor(t);const h=Math.floor(t/3600),m=Math.floor(t%3600/60);return h?`${h}:${pad(m)}:${pad(t%60)}`:`${pad(m)}:${pad(t%60)}`};
+
+/* ---------- example history ---------- */
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function demoSets(){
+  const r=rng(11),out=[];let id=1,cyc=0;
+  const R={
+    push:[['i15','Chest press',40],['i8','High row',20],['i10','Shoulder press',25],['i19','Lateral raise',8,.5],['i8','Trunk rotation',15,.4]],
+    pull:[['i6','Wide-grip pulldown',45],['i5','Seated cable row',40],['i11','Chest-supported row',35],['i22','EZ-bar preacher curl',20]],
+    legs:[['i18','Back squat',70],['i7','Leg press',120],['i14','Leg extension',40],['i13','Seated leg curl',35],['i16','Lying leg curl',25,.5],['i17','Hip adduction',35,.35]],
+  };
+  const order=['push','pull','legs'];
+  const start=new Date();start.setDate(start.getDate()-120);
+  for(let i=0;i<120;i++){
+    const d=new Date(start);d.setDate(start.getDate()+i);const day=iso(d);
+    if(r()>0.55)continue;
+    const routine=R[order[cyc++%3]];
+    if(r()<0.93){const m=15+Math.round(r()*10);out.push({id:id++,d:day,eq:'i1a',ex:r()<.7?'Run':'Incline walk',min:m,km:+(m*(0.13+r()*0.03)).toFixed(1)})}
+    if(r()<0.14){const m=12+Math.round(r()*8);out.push({id:id++,d:day,eq:'i2',ex:'Elliptical',min:m,km:+(m*0.12).toFixed(1)})}
+    if(r()<0.08)out.push({id:id++,d:day,eq:'i3',ex:'Row',min:12,km:2.4});
+    if(r()<0.25)for(let s=0;s<3;s++)out.push({id:id++,d:day,eq:'i12',ex:'Crunch',w:30,r:15});
+    for(const [eq,ex,base,p] of routine){
+      if(p&&r()>p)continue;
+      const w0=base*(1+i*0.0035),step=w0<15?1:2.5;
+      for(let s=0;s<3;s++)out.push({id:id++,d:day,eq,ex,w:Math.round((w0-(s===2?step:0))/step)*step,r:12-s-Math.round(r()*2)});
+    }
+  }
+  return out;
+}
+
+/* ---------- derived ---------- */
+function eqDays(id){const s=new Set();for(const x of state.sets)if(x.eq===id)s.add(x.d);return s}
+function effectiveDays(id){
+  const days=eqDays(id);let n=days.size;if(!n)return{n:0,raw:0,last:null};
+  const last=[...days].sort().pop();
+  if(state.settings.fade)n=Math.max(0,n-Math.floor(Math.max(0,daysBetween(last,TODAY))/state.settings.fadeEvery));
+  return{n,raw:days.size,last};
+}
+const STOPS=[[228,235,233],[188,203,199],[143,163,158],[94,114,109],[44,57,54]];
+const shadeT=n=>n<=0?0:1-Math.pow(1-Math.min(n,50)/50,1.5);
+function shade(n){
+  if(n<=0)return null;
+  const p=shadeT(n)*(STOPS.length-1),i=Math.min(Math.floor(p),STOPS.length-2),f=p-i;
+  return `rgb(${STOPS[i].map((v,k)=>Math.round(v+(STOPS[i+1][k]-v)*f))})`;
+}
+const setsOn=d=>state.sets.filter(s=>s.d===d);
+const isCardio=id=>byId[id].cat==='cardio';
+
+/* ---------- UI state ---------- */
+let ui={bkMsg:'',zoom:false,month:null,selDay:null,highlight:false,edit:false,editSel:null,eq:null,ex:null,logDate:TODAY,confirmClear:false,restNote:''};
+
+/* ---------- map ---------- */
+const svg=document.getElementById('map');
+const PADU=46;
+svg.setAttribute('viewBox',`${-PADU} ${-PADU} ${RW*S+PADU*2} ${RH*S+PADU*2}`);
+function geo(e){const o=state.layout[e.id];const g=o?{...e,...o}:{...e};
+  g.x=Math.max(0,Math.min(RW-g.w,g.x));g.y=Math.max(0,Math.min(RH-g.h,g.y));return g}
+
+function roomSVG(){
+  const W=RW*S,H=RH*S;
+  let s=`<rect x="${-PADU}" y="${-PADU}" width="${W+PADU*2}" height="${H+PADU*2}" fill="#FFFFFF"/>
+    <rect x="0" y="0" width="${W}" height="${H}" rx="4" fill="#FFFFFF" stroke="#E4E9E7" stroke-width="2"/>
+    <g transform="translate(${W+26} -24) rotate(90)"><polygon points="0,-15 7,6 0,1 -7,6" fill="${SAGE}"/></g>
+    <text x="${W+8}" y="-20" font-size="11" font-weight="700" fill="${SAGE}" text-anchor="middle">N</text>`;
+  for(const it of STATIC){
+    const x=it.x*S,y=it.y*S,w=it.w*S,h=it.h*S;
+    if(it.cat==='structure')s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#DCE2E0"/>`;
+    else if(it.cat==='facility')s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="#EEF2F1" stroke="#DCE2E0" stroke-width="1.5"/><text x="${x+w/2}" y="${y+h/2+6}" font-size="17" fill="#7D8B88" font-weight="600" text-anchor="middle" opacity=".9">Cubbies</text>`;
+    else if(it.cat==='door')s+=`<path d="M${x} ${y+h} A${w} ${w} 0 0 1 ${x+w} ${y}" fill="none" stroke="${SAGE}" stroke-width="1.4" stroke-dasharray="4 3"/><path d="M${x+w} ${y+h} L${x+w} ${y}" stroke="${SAGE}" stroke-width="3"/>`;
+  }
+  return s;
+}
+
+function renderMap(){
+  const used=ui.highlight&&ui.selDay?new Set(setsOn(ui.selDay).map(s=>s.eq)):null;
+  let g='',labels='';placed=[];
+  for(const e of EQ){
+    const p=geo(e),x=p.x*S,y=p.y*S,w=p.w*S,h=p.h*S,{n}=effectiveDays(e.id);
+    const dim=used&&!used.has(e.id)?' dim':'';
+    const ring=(used&&used.has(e.id))||ui.eq===e.id?`<rect x="${x-6}" y="${y-6}" width="${w+12}" height="${h+12}" rx="10" fill="none" stroke="#24473B" stroke-width="3"/>`:'';
+    const esel=ui.edit&&ui.editSel===e.id?`<rect x="${x-6}" y="${y-6}" width="${w+12}" height="${h+12}" rx="10" fill="none" stroke="${SAGE}" stroke-width="2.5" stroke-dasharray="6 4"/>`:'';
+    const L=ui.zoom?placeLabel(e,p):null, ih=L&&L.inside?h-18:h, sc=Math.min(w*0.86/120,ih*0.84/132);
+    const ix=x+w/2-60*sc, iy=y+ih/2-66*sc;
+    g+=`<g class="eq${dim}" data-eq="${e.id}" tabindex="0" role="button" aria-label="${e.name}, used ${n} days">${ring}${esel}
+      <rect class="tile" x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="${tileFill(n)}"${n>0?'':' stroke="#C9D3D0" stroke-width="2"'}/>
+      <g transform="translate(${ix} ${iy}) scale(${sc})" style="color:${glyphColor(n)}">${ICONS[e.icon]||''}</g></g>`;
+    if(L)labels+=`<text class="lbl${dim}" x="${L.x}" y="${L.y}" text-anchor="${L.a}"${L.inside?` style="font-size:${L.fs.toFixed(1)}px;fill:${glyphColor(n)}"`:''}>${e.label}</text>`;
+  }
+  svg.innerHTML=roomSVG()+g+labels;
+  svg.classList.toggle('editing',ui.edit);
+}
+// try below, above, right, left; fall back to inside the tile
+let placed=[];
+function placeLabel(e,p){
+  const lw=e.label.length*7.3+6,lh=15,x=p.x*S,y=p.y*S,w=p.w*S,h=p.h*S;
+  const rects=[...EQ.filter(o=>o.id!==e.id).map(geo),...STATIC].map(o=>[o.x*S,o.y*S,o.w*S,o.h*S]).concat(placed);
+  const free=(bx,by,bw,bh)=>bx>=-PADU&&by>=-2&&bx+bw<=RW*S+2&&by+bh<=RH*S-1&&!rects.some(([rx,ry,rw,rh])=>bx<rx+rw&&bx+bw>rx&&by<ry+rh&&by+bh>ry);
+  const c=[
+    {x:x+w/2,y:y+h+15,a:'middle',box:[x+w/2-lw/2,y+h+2,lw,lh]},
+    {x:x+w/2,y:y-4,a:'middle',box:[x+w/2-lw/2,y-lh-3,lw,lh]},
+    {x:x+w+5,y:y+h/2+5,a:'start',box:[x+w+2,y+h/2-8,lw,lh]},
+    {x:x-5,y:y+h/2+5,a:'end',box:[x-lw-2,y+h/2-8,lw,lh]},
+  ];
+  for(const o of c)if(free(...o.box)){placed.push(o.box);return o}
+  return{x:x+w/2,y:y+h-6,a:'middle',inside:true,fs:Math.min(13,13*(w-6)/lw)};
+}
+function renderMapTools(){
+  const t=document.getElementById('maptools');
+  t.innerHTML=ui.edit
+    ?`<button class="pill light" id="mtRot" ${ui.editSel?'':'disabled'}>↻ Rotate</button><button class="pill ghost" id="mtReset">Reset to plan</button><span class="sp"></span><button class="pill" id="mtDone">Done</button>`
+    :`${state.demo?'<span class="chip-demo">Example history</span>':''}<span class="sp"></span><button class="pill light" id="mtZoom">${ui.zoom?'Fit':'Zoom'}</button><button class="pill ghost" id="mtEdit">Edit layout</button>`;
+  document.getElementById('maphint').textContent=ui.edit?'Drag machines to move them. Tap one, then Rotate to turn it.':'Tap a machine to log sets. Machines get darker with every day you train on them, fully dark at 50 days. Zoom shows names.';
+  document.getElementById('banner').innerHTML=ui.highlight&&ui.selDay&&!ui.edit?`<div class="banner"><span>Showing ${fmtDay(ui.selDay)}</span><span class="sp"></span><button id="bnClear">Clear</button></div>`:'';
+}
+function toSvg(ev){const pt=svg.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;return pt.matrixTransform(svg.getScreenCTM().inverse())}
+let drag=null;
+svg.addEventListener('pointerdown',ev=>{
+  const gEl=ev.target.closest('[data-eq]');if(!gEl||!ui.edit)return;
+  const p=geo(byId[gEl.dataset.eq]),s=toSvg(ev);
+  drag={id:gEl.dataset.eq,sx:s.x,sy:s.y,ox:p.x,oy:p.y,w:p.w,h:p.h,moved:false};
+  svg.setPointerCapture(ev.pointerId);ev.preventDefault();
+});
+svg.addEventListener('pointermove',ev=>{
+  if(!drag)return;const s=toSvg(ev),dx=(s.x-drag.sx)/S,dy=(s.y-drag.sy)/S;
+  if(!drag.moved&&Math.hypot(dx,dy)<0.08)return;drag.moved=true;
+  state.layout[drag.id]={x:+(drag.ox+dx).toFixed(2),y:+(drag.oy+dy).toFixed(2),w:drag.w,h:drag.h};
+  ui.editSel=drag.id;renderMap();
+});
+svg.addEventListener('pointerup',()=>{if(!drag)return;if(!drag.moved)ui.editSel=drag.id;else save();drag=null;renderMap();renderMapTools()});
+svg.addEventListener('click',ev=>{if(ui.edit)return;const gEl=ev.target.closest('[data-eq]');if(gEl)openEq(gEl.dataset.eq)});
+svg.addEventListener('keydown',ev=>{if((ev.key==='Enter'||ev.key===' ')&&!ui.edit){const gEl=ev.target.closest('[data-eq]');if(gEl){ev.preventDefault();openEq(gEl.dataset.eq)}}});
+document.getElementById('maptools').addEventListener('click',ev=>{
+  const id=ev.target.closest('button')?.id;
+  if(id==='mtZoom'){ui.zoom=!ui.zoom;document.getElementById('map').classList.toggle('zoomed',ui.zoom)}
+  if(id==='mtEdit'){ui.edit=true;ui.editSel=null}
+  if(id==='mtDone'){ui.edit=false;ui.editSel=null;save()}
+  if(id==='mtReset'){state.layout={};ui.editSel=null;save()}
+  if(id==='mtRot'&&ui.editSel){const p=geo(byId[ui.editSel]),cx=p.x+p.w/2,cy=p.y+p.h/2;state.layout[ui.editSel]={x:+(cx-p.h/2).toFixed(2),y:+(cy-p.w/2).toFixed(2),w:p.h,h:p.w};save()}
+  renderMap();renderMapTools();
+});
+document.getElementById('banner').addEventListener('click',ev=>{if(ev.target.id==='bnClear'){ui.highlight=false;renderAll()}});
+
+/* ---------- machine panel (inline) ---------- */
+const panel=document.getElementById('secPanel');
+function lastSetFor(id,ex){return[...state.sets].reverse().find(s=>s.eq===id&&s.ex===ex)}
+function openEq(id){
+  const last=[...state.sets].reverse().find(s=>s.eq===id);
+  ui.eq=id;ui.ex=last?.ex||byId[id].ex[0];ui.restNote='';
+  ui.logDate=ui.highlight&&ui.selDay&&ui.selDay<=TODAY?ui.selDay:TODAY;
+  renderMap();renderPanel();
+  requestAnimationFrame(()=>panel.scrollIntoView({behavior:'smooth',block:'start'}));
+}
+function stepper(id,label,val){return `<div class="stepper"><span>${label}</span><div class="row"><button data-step="${id}" data-d="-1" aria-label="Decrease ${label}">−</button><input id="${id}" inputmode="decimal" value="${val}" aria-label="${label}"><button data-step="${id}" data-d="1" aria-label="Increase ${label}">+</button></div></div>`}
+function renderPanel(){
+  if(!ui.eq){panel.hidden=true;panel.innerHTML='';return}
+  panel.hidden=false;
+  const e=byId[ui.eq],{n,raw,last}=effectiveDays(e.id),fill=shade(n),cardio=isCardio(e.id);
+  const prev=lastSetFor(e.id,ui.ex),todays=state.sets.filter(s=>s.eq===e.id&&s.d===ui.logDate);
+  const hist=state.sets.filter(s=>s.eq===e.id&&s.ex===ui.ex);
+  const byDay={};for(const s of hist){const v=cardio?(s.km||0):s.w;byDay[s.d]=Math.max(byDay[s.d]||0,v)}
+  const series=Object.entries(byDay).sort().slice(-12);
+  const best=hist.length?Math.max(...hist.map(s=>cardio?(s.km||0):s.w)):null;
+  const bestReps=!cardio&&best!=null?Math.max(...hist.filter(s=>s.w===best).map(s=>s.r)):null;
+  const multi=e.ex.length>1;
+  panel.innerHTML=`<div class="card panel">
+    <div class="sh-top">${tileHTML(e,n,'tilebig',34)}
+      <div style="min-width:0"><h3>${e.name}</h3><div class="sub">${CATNAME[e.cat]} · ${raw?`Used on ${raw} day${raw>1?'s':''} · last ${fmtDay(last)}`:'Not used yet'}</div></div>
+      <button class="x" data-act="close" aria-label="Close">×</button></div>
+    <div class="prog"><div class="track"><div class="fill" style="width:${Math.min(100,n/50*100)}%;background:linear-gradient(90deg,var(--b0),${fill||'var(--b0)'})"></div></div>
+      <div class="cap"><span>Shade ${n} / 50${state.settings.fade&&raw>n?` · ${raw-n} faded`:''}</span><span>${n>=50?'Fully dark':`${50-n} days to full shade`}</span></div></div>
+    ${multi?`<div class="sec"><div class="lab">${e.id==='i8'?'Exercises on the machine’s guide':'Exercise'}</div>${e.groups.map(g=>`${g.g?`<div class="grp">${g.g}</div>`:''}<div class="chips">${g.ex.map(x=>`<button class="chip ${x===ui.ex?'on':''}" data-ex="${x}">${x}</button>`).join('')}</div>`).join('')}</div>`:''}
+    <div class="sec"><div class="lab">Log ${cardio?'session':'set'}${multi?` · ${ui.ex}`:''}</div>
+      <div class="logbox">
+        <label class="logdate" for="in-date">Date <input type="date" id="in-date" value="${ui.logDate}" max="${TODAY}"></label>
+        <div class="steppers">${cardio?stepper('in-min','Minutes',prev?.min??20)+stepper('in-km','Distance (km)',prev?.km??3):stepper('in-w','Weight (kg)',prev?.w??20)+stepper('in-r','Reps',prev?.r??10)}</div>
+        <button class="addset" data-act="add">Add ${cardio?'session':'set'}</button>
+        <div class="prefill">${ui.restNote||(prev?`Pre-filled from your last ${cardio?'session':'set'}: ${fmtSet(prev)}`:'First time on this exercise')}</div>
+        ${cardio?'':`<div class="autorest"><span>Start ${mmss(state.settings.restDur)} rest after each set</span><button class="tgl" role="switch" aria-checked="${state.settings.autoRest}" data-act="autorest" aria-label="Start rest timer after each set"></button></div>`}
+        ${todays.length?`<div class="setlist">${todays.map((s,i)=>`<div class="setrow"><span class="n">${i+1}</span><span class="v">${fmtSet(s)} <span class="ex">${multi?s.ex:''}</span></span><button data-del="${s.id}" aria-label="Delete set">×</button></div>`).join('')}</div>`:''}
+      </div></div>
+    ${hist.length?`<div class="sec"><div class="lab">${ui.ex} history</div>
+      <div class="pr"><div class="kpi"><b>${cardio?best+' km':(best?fmtNum(best)+' kg':'BW')}</b><span>${cardio?'Longest distance':`Best · ${bestReps} reps`}</span></div>
+      <div class="kpi"><b>${new Set(hist.map(s=>s.d)).size}</b><span>sessions</span></div></div>
+      ${series.length>1?`<div class="spark">${spark(series,cardio?'km':'kg')}</div>`:''}</div>`:''}
+  </div>`;
+}
+function spark(series,unit){
+  const W=300,H=74,px=8,top=14,bot=18,vals=series.map(s=>s[1]),mn=Math.min(...vals),mx=Math.max(...vals),rg=mx-mn||1;
+  const pts=series.map(([d,v],i)=>[px+i*(W-2*px)/(series.length-1),top+(1-(v-mn)/rg)*(H-top-bot)]);
+  const line=pts.map(p=>p.join(',')).join(' '),[lx,ly]=pts.at(-1);
+  return `<svg viewBox="0 0 ${W} ${H}" aria-label="Top ${unit} per session, last ${series.length} sessions">
+    <line x1="${px}" x2="${W-px}" y1="${H-bot}" y2="${H-bot}" stroke="#E6ECEA"/>
+    <polygon points="${px},${H-bot} ${line} ${lx},${H-bot}" fill="#BCCBC7" fill-opacity=".28"/>
+    <polyline points="${line}" fill="none" stroke="#6b7f7a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    <circle cx="${lx}" cy="${ly}" r="4" fill="#3F504C" stroke="#fff" stroke-width="1.5"/>
+    <text x="${px}" y="${H-4}">${fmtDay(series[0][0])}</text><text x="${W-px}" y="${H-4}" text-anchor="end">${fmtNum(vals.at(-1))} ${unit}</text>
+    <text x="${px}" y="9">best ${fmtNum(mx)} ${unit} · top set per session</text></svg>`;
+}
+panel.addEventListener('click',ev=>{
+  const t=ev.target;
+  if(t.closest('[data-act="close"]')){ui.eq=null;renderPanel();renderMap();document.getElementById('secMap').scrollIntoView({behavior:'smooth'});return}
+  const ex=t.closest('[data-ex]');if(ex){ui.ex=ex.dataset.ex;ui.restNote='';renderPanel();return}
+  const st=t.closest('[data-step]');if(st){const inp=document.getElementById(st.dataset.step),inc={'in-w':2.5,'in-r':1,'in-min':1,'in-km':0.1}[st.dataset.step];inp.value=fmtNum(Math.max(0,Math.round(((parseFloat(inp.value)||0)+(+st.dataset.d)*inc)*10)/10));return}
+  const del=t.closest('[data-del]');if(del){state.sets=state.sets.filter(s=>s.id!=del.dataset.del);commit();return}
+  const act=t.closest('[data-act]')?.dataset.act;
+  if(act==='autorest'){state.settings.autoRest=!state.settings.autoRest;save();renderPanel();return}
+  if(act==='add'){
+    const rec={id:Math.max(0,...state.sets.map(s=>s.id))+1,d:ui.logDate,eq:ui.eq,ex:ui.ex};
+    if(isCardio(ui.eq)){rec.min=parseFloat(document.getElementById('in-min').value)||0;rec.km=parseFloat(document.getElementById('in-km').value)||0;if(!rec.min)return}
+    else{rec.w=parseFloat(document.getElementById('in-w').value)||0;rec.r=parseInt(document.getElementById('in-r').value)||0;if(!rec.r)return}
+    state.sets.push(rec);
+    ui.restNote='';
+    if(!isCardio(ui.eq)&&state.settings.autoRest){startCountdown(state.settings.restDur);ui.restNote=`Set saved. Rest timer started: ${mmss(state.settings.restDur)}`}
+    commit();
+  }
+});
+panel.addEventListener('change',ev=>{if(ev.target.id==='in-date'&&ev.target.value){ui.logDate=ev.target.value>TODAY?TODAY:ev.target.value;renderPanel()}});
+
+/* ---------- timer ---------- */
+const T={mode:'down',down:{dur:90,endAt:null,left:90,done:false},up:{startAt:null,acc:0}};
+let actx=null;
+function beep(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();[0,.35,.7].forEach(o=>{const os=actx.createOscillator(),g=actx.createGain();os.frequency.value=880;os.connect(g);g.connect(actx.destination);const t0=actx.currentTime+o;g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(.25,t0+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+.25);os.start(t0);os.stop(t0+.3)})}catch(e){}try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
+function unlockAudio(){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(e){}}
+function downLeft(){const d=T.down;return d.endAt?Math.max(0,(d.endAt-Date.now())/1000):d.left}
+function upElapsed(){const u=T.up;return u.acc+(u.startAt?(Date.now()-u.startAt)/1000:0)}
+function startCountdown(sec){unlockAudio();T.down={dur:sec,endAt:Date.now()+sec*1000,left:sec,done:false};T.mode='down';renderTimer()}
+function renderTimer(){
+  const el=document.getElementById('timer'),down=T.mode==='down';
+  const running=down?!!T.down.endAt:!!T.up.startAt;
+  el.innerHTML=`<div class="seg" role="tablist"><button class="${down?'on':''}" data-tm="down" role="tab" aria-selected="${down}">Rest countdown</button><button class="${down?'':'on'}" data-tm="up" role="tab" aria-selected="${!down}">Workout stopwatch</button></div>
+    <div class="dial" id="dial"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#E9EEEC" stroke-width="9"/><circle id="ring" cx="60" cy="60" r="52" fill="none" stroke="${down?'#6b7f7a':'#24473B'}" stroke-width="9" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="0"/></svg>
+      <div class="read"><b id="tread">0:00</b><span id="tsub"></span></div></div>
+    ${down?`<div class="presets">${[30,60,90,120,180].map(s=>`<button class="chip ${s===T.down.dur&&!T.down.endAt?'on':''}" data-pre="${s}">${mmss(s)}</button>`).join('')}</div>
+      <div class="tctl"><button class="round" data-t="m15" aria-label="Minus 15 seconds">−15s</button><button class="main" data-t="go">${running?'Pause':(T.down.left<T.down.dur&&!T.down.done?'Resume':'Start')}</button><button class="round" data-t="p15" aria-label="Plus 15 seconds">+15s</button></div>
+      <button class="pill ghost" data-t="reset">Reset</button>`
+    :`<div class="tctl"><button class="main" data-t="go">${running?'Pause':(T.up.acc?'Resume':'Start workout')}</button><button class="pill ghost" data-t="reset">Reset</button></div>
+      <div class="tnote">${T.up.startAt||T.up.acc?'Keeps running while you log sets.':'Times your whole session.'}</div>`}`;
+  tick();
+}
+function tick(){
+  const r=document.getElementById('tread');if(!r)return;
+  const d=T.down;
+  if(d.endAt&&downLeft()<=0){d.endAt=null;d.left=0;d.done=true;beep();if(T.mode==='down')renderTimer()}
+  if(T.mode==='down'){
+    const left=downLeft();r.textContent=mmss(left);
+    document.getElementById('tsub').textContent=d.done?'Rest over. Next set!':d.endAt?'resting':'rest';
+    document.getElementById('ring').style.strokeDashoffset=326.7*(1-(d.dur?left/d.dur:0));
+    document.getElementById('dial').classList.toggle('done',d.done);
+  }else{
+    const e=upElapsed();r.textContent=hmmss(e);document.getElementById('tsub').textContent=T.up.startAt?'workout time':'stopwatch';
+    document.getElementById('ring').style.strokeDashoffset=326.7*(1-(e%60)/60);
+  }
+  // floating pill
+  const f=document.getElementById('floatt'),dRun=!!d.endAt,uRun=!!T.up.startAt;
+  if((dRun||uRun||d.done)&&!timerVisible){f.hidden=false;f.classList.toggle('done',d.done&&!dRun);f.textContent=dRun?`⏱ Rest ${mmss(downLeft())}`:d.done?'Rest over · tap':`⏱ Workout ${hmmss(upElapsed())}`}else f.hidden=true;
+}
+setInterval(tick,250);
+let timerVisible=true;
+try{new IntersectionObserver(es=>{timerVisible=es[0].isIntersecting;tick()},{threshold:.3}).observe(document.getElementById('timer'))}catch(e){}
+document.getElementById('floatt').addEventListener('click',()=>{if(T.down.done){T.down.done=false;T.down.left=T.down.dur}T.mode=T.down.endAt||!T.up.startAt?'down':'up';renderTimer();document.getElementById('secTimer').scrollIntoView({behavior:'smooth'})});
+document.getElementById('timer').addEventListener('click',ev=>{
+  const b=ev.target.closest('button');if(!b)return;const d=T.down,u=T.up;
+  if(b.dataset.tm){T.mode=b.dataset.tm;renderTimer();return}
+  if(b.dataset.pre){const s=+b.dataset.pre;T.down={dur:s,endAt:null,left:s,done:false};state.settings.restDur=s;save();renderPanel();renderTimer();return}
+  const a=b.dataset.t;unlockAudio();
+  if(T.mode==='down'){
+    if(a==='go'){if(d.endAt){d.left=downLeft();d.endAt=null}else{if(d.done||d.left<=0){d.left=d.dur;d.done=false}d.endAt=Date.now()+d.left*1000}}
+    if(a==='p15'||a==='m15'){const k=a==='p15'?15:-15;if(d.endAt){d.endAt=Math.max(Date.now()+1000,d.endAt+k*1000);d.dur=Math.max(d.dur+k,15)}else{d.left=Math.max(5,d.left+k);d.dur=Math.max(d.left,d.dur+k);d.done=false}}
+    if(a==='reset'){T.down={dur:d.dur,endAt:null,left:d.dur,done:false}}
+  }else{
+    if(a==='go'){if(u.startAt){u.acc=upElapsed();u.startAt=null}else u.startAt=Date.now()}
+    if(a==='reset'){T.up={startAt:null,acc:0}}
+  }
+  renderTimer();
+});
+
+/* ---------- stats ---------- */
+function renderStats(){
+  const ym=TODAY.slice(0,7),m=state.sets.filter(s=>s.d.startsWith(ym));
+  const days=new Set(m.map(s=>s.d)).size,sets=m.filter(s=>s.r!=null).length,vol=m.reduce((a,s)=>a+(s.w||0)*(s.r||0),0);
+  const ic=p=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round">${p}</svg>`;
+  document.getElementById('stats').innerHTML=`
+    <div class="card stat"><div class="ic">${ic('<rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M8 3v4M16 3v4M4 10h16M9 15l2 2 4-4"/>')}</div><b>${days}</b><span>Gym days</span></div>
+    <div class="card stat"><div class="ic">${ic('<path d="M3 12h2M19 12h2M7 8v8M17 8v8M5 10v4M19 10v4M7 12h10"/>')}</div><b>${sets}</b><span>Sets logged</span></div>
+    <div class="card stat"><div class="ic">${ic('<path d="M4 19V13M9 19V9M14 19v-4M19 19V6"/>')}</div><b>${vol>=1000?(vol/1000).toFixed(1)+'t':vol}</b><span>Volume lifted</span></div>`;
+}
+
+/* ---------- calendar (gym-app style) ---------- */
+function renderCal(){
+  const[y,m]=ui.month,first=new Date(y,m,1),start=new Date(y,m,1-first.getDay());
+  const counts={};for(const s of state.sets)counts[s.d]=(counts[s.d]||0)+1;
+  const weeks=Math.ceil((first.getDay()+new Date(y,m+1,0).getDate())/7);
+  let cells='';
+  for(let i=0;i<weeks*7;i++){
+    const d=new Date(start);d.setDate(start.getDate()+i);const k=iso(d),c=counts[k]||0,other=d.getMonth()!==m;
+    const cls=['day',other?'other':'',k===TODAY?'today':'',k===ui.selDay?'sel':''].join(' ');
+    cells+=`<button class="${cls}" data-day="${k}" aria-label="${fmtLong(k)}${c?`, ${c} sets`:''}"><span class="num">${d.getDate()}</span>${c?`<span class="dot" style="background:${shade(Math.min(50,c*2.2))}"></span>`:''}</button>`;
+  }
+  const chev=dir=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${dir<0?'M15 5l-7 7 7 7':'M9 5l7 7-7 7'}"/></svg>`;
+  document.getElementById('cal').innerHTML=`<div class="calhead"><button id="calPrev" aria-label="Previous month">${chev(-1)}</button><b>${first.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</b><button id="calNext" aria-label="Next month">${chev(1)}</button></div>
+    <div class="grid7">${['S','M','T','W','T','F','S'].map(x=>`<span class="dow">${x}</span>`).join('')}${cells}</div><div class="handle"></div>`;
+}
+document.getElementById('cal').addEventListener('click',ev=>{
+  const b=ev.target.closest('button');if(!b)return;
+  if(b.id==='calPrev'||b.id==='calNext'){let[y,m]=ui.month;m+=b.id==='calPrev'?-1:1;if(m<0){m=11;y--}if(m>11){m=0;y++}ui.month=[y,m];renderCal();return}
+  if(b.dataset.day){ui.selDay=b.dataset.day;ui.highlight=true;const d=parse(ui.selDay);ui.month=[d.getFullYear(),d.getMonth()];renderAll()}
+});
+
+/* ---------- workout summary ---------- */
+function renderSummary(){
+  const el=document.getElementById('summary'),d=ui.selDay;
+  const ss=setsOn(d),vol=ss.reduce((a,s)=>a+(s.w||0)*(s.r||0),0),cardio=ss.reduce((a,s)=>a+(s.min||0),0);
+  const eqs=[...new Set(ss.map(s=>s.eq))];
+  const ago=daysBetween(d,TODAY);
+  let list=eqs.map(id=>{
+    const e=byId[id],mine=ss.filter(s=>s.eq===id),exs=[...new Set(mine.map(s=>s.ex))],{n}=effectiveDays(id);
+    return `<button class="card wcard" data-open="${id}" aria-label="Open ${e.name}">${tileHTML(e,n,'wtile',36)}
+      <span class="wbody"><span class="wname" style="display:block">${e.name}</span>${exs.map(x=>`<span class="exrow"><span class="en">${x}</span><span class="sets">${mine.filter(s=>s.ex===x).map(s=>`<span class="tag">${fmtSet(s)}</span>`).join('')}</span></span>`).join('')}</span></button>`}).join('');
+  el.innerHTML=`<div class="dayhead"><div style="flex:1;min-width:0"><h3>${fmtLong(d)}</h3><div class="sub">${ago===0?'Today':ago>0?`${ago} day${ago>1?'s':''} ago`:'Upcoming'}</div></div>
+      ${ss.length?`<button class="pill light" id="sumMap">Show on floor</button>`:''}</div>
+    ${ss.length?`<div class="kpis"><div class="kpi"><b>${ss.filter(s=>s.r!=null).length}</b><span>sets</span></div><div class="kpi"><b>${vol.toLocaleString('en')}</b><span>kg volume</span></div><div class="kpi"><b>${cardio?cardio+'′':eqs.length}</b><span>${cardio?'cardio':'machines'}</span></div></div>
+      <div class="wlist">${list}</div>`:`<div class="card empty" style="margin-top:12px">No sets on this day.${d<=TODAY?' Tap a machine on the floor to log one.':''}</div>`}`;
+}
+document.getElementById('summary').addEventListener('click',ev=>{
+  if(ev.target.closest('#sumMap')){ui.highlight=true;renderAll();document.getElementById('secMap').scrollIntoView({behavior:'smooth'});return}
+  const o=ev.target.closest('[data-open]');if(o)openEq(o.dataset.open);
+});
+
+/* ---------- settings ---------- */
+function renderSettings(){
+  const st=state.settings;
+  document.getElementById('settings').innerHTML=`
+    <div class="card switch"><div class="t"><b>Fade unused machines</b><span>A machine loses one shade for every stretch of days you skip it.</span></div><button class="tgl" role="switch" aria-checked="${st.fade}" data-act="fade" aria-label="Fade unused machines"></button></div>
+    ${st.fade?`<div class="card switch"><div class="t"><b>Fade speed</b><span>Lose one shade every</span></div><select id="fadeEvery" aria-label="Fade speed">${[3,7,14,30].map(v=>`<option value="${v}" ${v==st.fadeEvery?'selected':''}>${v} days</option>`).join('')}</select></div>`:''}
+    <div class="card switch"><div class="t"><b>Rest timer after each set</b><span>Starts a ${mmss(st.restDur)} countdown when you add a set</span></div><button class="tgl" role="switch" aria-checked="${st.autoRest}" data-act="autorest" aria-label="Rest timer after each set"></button></div>
+    <div class="card switch"><div class="t"><b>Units</b><span>Weights are logged in kilograms</span></div><b>kg</b></div>
+    <div class="card" style="padding:14px;display:flex;flex-direction:column;gap:10px">
+      <div class="note">${state.demo?'You are looking at example history so you can see the shading. Clear it to start logging your own.':'Your history is saved in this browser on this device.'}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">${ui.confirmClear?`<button class="danger" data-act="clearyes">Yes, delete all sets</button><button class="pill ghost" data-act="clearno">Cancel</button>`:`<button class="danger" data-act="clear">${state.demo?'Clear example & start fresh':'Delete all sets'}</button>${state.demo?'':'<button class="pill ghost" data-act="demo">Load example history</button>'}`}</div>
+    </div>
+    <div class="card" style="padding:14px;display:flex;flex-direction:column;gap:10px">
+      <b style="font-size:15px">Backup</b>
+      <div class="note">Move your history to another phone, or from the preview into the installed app: copy a backup here, then paste it there.</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="pill" data-act="copy">Copy backup</button><button class="pill ghost" data-act="download">Save as file</button><label class="pill ghost" for="bkFile" style="cursor:pointer">Open file</label><input type="file" id="bkFile" accept="application/json,.json" hidden></div>
+      <textarea id="bkText" rows="3" placeholder="Paste a backup here" style="font-family:inherit;font-size:13px;border:1px solid var(--line);border-radius:10px;padding:8px;resize:vertical;width:100%"></textarea>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="pill ghost" data-act="restore">Restore pasted backup</button><span class="note" id="bkMsg" role="status">${ui.bkMsg||''}</span></div>
+    </div>`;
+}
+const backupText=()=>JSON.stringify({app:'gym-floor',v:1,savedAt:new Date().toISOString(),sets:state.sets,settings:state.settings,layout:state.layout});
+function restoreFrom(txt){
+  try{const o=JSON.parse(txt);if(!o||!Array.isArray(o.sets))throw 0;
+    state.sets=o.sets;state.settings=Object.assign(state.settings,o.settings||{});state.layout=o.layout||{};state.demo=false;
+    ui.selDay=latestDay();const d=parse(ui.selDay);ui.month=[d.getFullYear(),d.getMonth()];ui.highlight=false;
+    ui.bkMsg=`Restored ${o.sets.length} set${o.sets.length===1?'':'s'}.`}
+  catch(e){ui.bkMsg='That doesn’t look like a Gym Floor backup. Copy it again and paste the whole text.'}
+  commit();
+}
+document.getElementById('settings').addEventListener('click',ev=>{
+  const act=ev.target.closest('[data-act]')?.dataset.act;if(!act)return;
+  if(act==='fade')state.settings.fade=!state.settings.fade;
+  if(act==='autorest')state.settings.autoRest=!state.settings.autoRest;
+  if(act==='clear')ui.confirmClear=true;
+  if(act==='clearno')ui.confirmClear=false;
+  if(act==='clearyes'){state.sets=[];state.demo=false;ui.confirmClear=false;ui.selDay=TODAY;ui.highlight=false;ui.month=[new Date().getFullYear(),new Date().getMonth()]}
+  if(act==='demo'){state.sets=demoSets();state.demo=true;ui.selDay=latestDay()}
+  if(act==='copy'){const t=backupText();ui.bkMsg='';
+    const fall=()=>{const ta=document.getElementById('bkText');ta.value=t;ta.focus();ta.select();document.getElementById('bkMsg').textContent='Backup is selected in the box. Copy it from there.'};
+    try{navigator.clipboard.writeText(t).then(()=>{document.getElementById('bkMsg').textContent=`Copied ${state.sets.length} set${state.sets.length===1?'':'s'}.`},fall)}catch(e){fall()}
+    return}
+  if(act==='download'){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([backupText()],{type:'application/json'}));a.download=`gym-floor-backup-${TODAY}.json`;document.body.appendChild(a);a.click();a.remove()}catch(e){}return}
+  if(act==='restore'){restoreFrom(document.getElementById('bkText').value);return}
+  commit();
+});
+document.getElementById('settings').addEventListener('change',ev=>{if(ev.target.id==='fadeEvery'){state.settings.fadeEvery=+ev.target.value;commit()}
+  if(ev.target.id==='bkFile'&&ev.target.files[0]){ev.target.files[0].text().then(restoreFrom)}});
+document.getElementById('toSettings').addEventListener('click',()=>document.getElementById('secSettings').scrollIntoView({behavior:'smooth'}));
+
+/* ---------- boot ---------- */
+function commit(){save();renderAll()}
+function latestDay(){return state.sets.map(s=>s.d).sort().pop()||TODAY}
+function renderAll(){renderMapTools();renderMap();renderPanel();renderStats();renderCal();renderSummary();renderSettings()}
+state=load()||(START_DEMO?{sets:demoSets(),layout:{},settings:{},demo:true}:{sets:[],layout:{},settings:{},demo:false});
+state.layout=state.layout||{};
+state.settings=Object.assign({fade:false,fadeEvery:7,autoRest:true,restDur:90},state.settings);
+T.down={dur:state.settings.restDur,endAt:null,left:state.settings.restDur,done:false};
+ui.selDay=latestDay();{const d=parse(ui.selDay);ui.month=[d.getFullYear(),d.getMonth()]}
+document.getElementById('todayLine').textContent='Today · '+fmtDay(TODAY);
+renderAll();renderTimer();
+</script>
+
+<script>
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
+</script>
+</body>
+</html>
