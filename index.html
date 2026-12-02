@@ -37,18 +37,28 @@ body{padding-left:var(--gl);padding-right:var(--gr)}
 button{font-family:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--sage-ink);outline-offset:2px}
 .app{max-width:460px;margin:0 auto;padding-block:14px 90px;display:flex;flex-direction:column;gap:28px}
-h2{margin:0 0 12px;font-size:21px;font-weight:800;text-wrap:balance}
+h2{margin:0 0 10px;font-size:16px;font-weight:700;text-wrap:balance}
 .card{background:var(--card);border-radius:18px;box-shadow:0 1px 2px rgba(30,30,30,.04),0 4px 18px rgba(30,30,30,.04)}
 
 .hdr{display:flex;align-items:center;gap:12px}
 .avatar{width:46px;height:46px;border-radius:50%;background:var(--sage);color:#fff;display:grid;place-items:center;font-weight:700;font-size:19px;flex:none}
-.hdr h1{margin:0;font-size:24px;font-weight:800;line-height:1.1}
+.hdr h1{margin:0;font-size:19px;font-weight:800;line-height:1.1}
 .hdr p{margin:2px 0 0;color:var(--muted);font-size:14px}
 .hdr .sp{flex:1}
 .iconbtn{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center}
+.iconbtn[aria-expanded="true"]{background:#E4EBE9;border-color:#C9D3D0}
+.sechead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.sechead h2{margin:0}
+.sechead button{border:none;background:#E9EDEC;width:30px;height:30px;border-radius:50%;font-size:16px}
 
 /* map */
-.mapcard{padding:12px 6px 14px}
+.mapband{background:#fff;margin-left:calc(-1*var(--gl));margin-right:calc(-1*var(--gr));padding:10px 6px 12px;border-block:1px solid var(--line)}
+.mapband #banner{padding:0 8px}
+.mapwrap{position:relative}
+.inforow{padding:6px 8px 0}
+.info{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--sage);background:#fff;color:var(--sage-ink);font:italic 700 15px/1 Georgia,serif;display:grid;place-items:center;padding:0}
+.info[aria-expanded="true"]{background:var(--sage);color:#fff}
+#mapLegend{padding:0 8px}
 .maptools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 2px 8px}
 .maptools .sp{flex:1}
 .pill{border:none;border-radius:999px;background:var(--sage);color:#fff;font-size:13.5px;font-weight:600;padding:8px 14px;display:inline-flex;align-items:center;gap:6px}
@@ -56,14 +66,12 @@ h2{margin:0 0 12px;font-size:21px;font-weight:800;text-wrap:balance}
 .pill.light{background:#EEF1EF;color:var(--sage-ink)}
 .pill[disabled]{opacity:.45;cursor:default}
 .chip-demo{font-size:12px;color:var(--b3);background:var(--b0);border-radius:999px;padding:4px 10px;font-weight:600}
-.mapwrap{overflow-x:auto;border-radius:12px;-webkit-overflow-scrolling:touch}
 #map{width:100%;height:auto;display:block;user-select:none;-webkit-user-select:none}
-#map.zoomed{width:230%}
 #map.editing{touch-action:none}
 #map .eq{cursor:pointer}
 #map .eq:hover .tile{filter:brightness(.97)}
 #map .lbl{font-size:13px;fill:#4F5F5B;font-weight:500;pointer-events:none}
-#map .dim{opacity:.25}
+#map .dim{opacity:.38}
 .banner{display:flex;align-items:center;gap:10px;background:#EEF1EF;color:var(--sage-ink);border-radius:12px;padding:8px 10px 8px 12px;font-size:13.5px;margin-bottom:8px}
 .banner .sp{flex:1}
 .banner button{border:none;background:var(--card);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600}
@@ -82,7 +90,7 @@ h2{margin:0 0 12px;font-size:21px;font-weight:800;text-wrap:balance}
 .panel{padding:16px}
 .sh-top{display:flex;align-items:center;gap:12px}
 .sh-top .x{margin-left:auto;border:none;background:#E9EDEC;width:34px;height:34px;border-radius:50%;font-size:18px;flex:none}
-.sh-top h3{margin:0;font-size:20px;font-weight:800}
+.sh-top h3{margin:0;font-size:17px;font-weight:800}
 .sh-top .sub{font-size:13.5px;color:var(--muted)}
 .tilebig{width:54px;height:54px;border-radius:12px;flex:none;display:grid;place-items:center}
 .prog{margin:14px 0 4px}
@@ -99,14 +107,16 @@ h2{margin:0 0 12px;font-size:21px;font-weight:800;text-wrap:balance}
 .logbox{background:#F5F7F6;border-radius:16px;padding:14px}
 .logdate{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--muted);margin-bottom:12px}
 .logdate input{font-family:inherit;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:5px 8px;background:#fff;color:var(--ink)}
-.steppers{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.stepper{background:var(--card);border-radius:14px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:4px}
-.stepper span{font-size:12px;color:var(--muted)}
-.stepper .row{display:flex;align-items:center;gap:6px;width:100%}
-.stepper button{border:none;background:#EFF2F1;width:36px;height:36px;border-radius:10px;font-size:20px;flex:none}
-.stepper input{flex:1;min-width:0;width:100%;text-align:center;border:none;background:transparent;font-size:22px;font-weight:800;font-family:inherit;font-variant-numeric:tabular-nums;color:var(--ink)}
+.steppers{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:8px}
+.stepper{background:var(--card);border-radius:14px;padding:8px;display:flex;flex-direction:column;align-items:stretch;gap:6px;min-width:0}
+.stepper label{font-size:12px;color:var(--muted);text-align:center}
+.stepper .row{display:flex;gap:6px}
+.stepper button{border:none;background:#EFF2F1;flex:1;height:34px;border-radius:10px;font-size:19px}
+.stepper input{min-width:0;width:100%;text-align:center;border:1.5px solid var(--line);border-radius:10px;padding:6px 4px;background:#fff;font-size:22px;font-weight:800;font-family:inherit;font-variant-numeric:tabular-nums;color:var(--ink)}
 .addset{margin-top:12px;width:100%;border:none;border-radius:14px;background:var(--sage-ink);color:#fff;font-size:16px;font-weight:700;padding:13px}
 .prefill{font-size:12.5px;color:var(--muted);margin-top:8px;text-align:center}
+.notelab{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:16px 0 6px}
+#in-note{width:100%;font-family:inherit;font-size:14px;border:1.5px solid var(--line);border-radius:12px;padding:10px;resize:vertical;background:#fff;color:var(--ink)}
 .autorest{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:13.5px}
 .autorest span{flex:1}
 .setlist{margin-top:12px;display:flex;flex-direction:column;gap:6px}
@@ -156,13 +166,13 @@ h2{margin:0 0 12px;font-size:21px;font-weight:800;text-wrap:balance}
 .band{background:var(--card);margin-left:calc(-1*var(--gl));margin-right:calc(-1*var(--gr));padding:18px var(--gr) 10px var(--gl);border-bottom:1px solid var(--line)}
 .band-in{max-width:460px;margin:0 auto}
 .calhead{display:flex;align-items:center;justify-content:space-between;margin:0 0 14px}
-.calhead b{font-size:22px;font-weight:800;color:var(--sage-ink)}
+.calhead b{font-size:17px;font-weight:800;color:var(--sage-ink)}
 .calhead button{border:none;background:none;width:40px;height:40px;display:grid;place-items:center;color:var(--sage-ink)}
 .grid7{display:grid;grid-template-columns:repeat(7,1fr);row-gap:6px;text-align:center}
 .dow{font-size:15px;color:var(--cal-mute);padding-bottom:6px}
-.day{border:none;background:transparent;height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:19px;color:var(--cal-ink);font-variant-numeric:tabular-nums;padding:0;position:relative}
+.day{border:none;background:transparent;height:58px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding-top:2px!important;gap:2px;font-size:19px;color:var(--cal-ink);font-variant-numeric:tabular-nums;padding:0;position:relative}
 .day .num{width:42px;height:42px;border-radius:50%;display:grid;place-items:center}
-.day .dot{position:absolute;bottom:0;width:6px;height:6px;border-radius:50%}
+.day .dot{position:absolute;bottom:1px;width:6px;height:6px;border-radius:50%;background:#E8102D}
 .day.other{color:var(--cal-mute)}
 .day.today .num{font-weight:800;box-shadow:inset 0 0 0 1.5px var(--sage-ink)}
 .day.sel .num{background:var(--sage-ink);color:#fff;font-weight:600;box-shadow:none}
@@ -170,7 +180,7 @@ h2{margin:0 0 12px;font-size:21px;font-weight:800;text-wrap:balance}
 
 /* workout list */
 .dayhead{display:flex;align-items:flex-start;gap:10px}
-.dayhead h3{margin:0;font-size:19px;font-weight:800}
+.dayhead h3{margin:0;font-size:16px;font-weight:800}
 .dayhead .sub{color:var(--muted);font-size:13.5px;margin-top:2px}
 .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
 .kpis .kpi{background:var(--card)}
@@ -179,6 +189,7 @@ h2{margin:0 0 12px;font-size:21px;font-weight:800;text-wrap:balance}
 .wtile{width:56px;height:56px;border-radius:13px;flex:none;display:grid;place-items:center}
 .wbody{flex:1;min-width:0}
 .wname{font-weight:700;font-size:15.5px;margin:2px 0 4px}
+.wnote{display:block;margin-top:8px;padding:8px 10px;background:#F3F5F4;border-radius:10px;font-size:13px;color:#3F504C;white-space:pre-wrap;overflow-wrap:anywhere}
 .exrow{display:flex;flex-direction:column;gap:4px;margin-top:6px}
 .exrow .en{color:var(--muted);font-size:13px}
 .exrow .sets{display:flex;flex-wrap:wrap;gap:4px}
@@ -206,31 +217,42 @@ select{font-family:inherit;font-size:14px;border:1px solid var(--line);border-ra
     <div class="avatar" aria-hidden="true">G</div>
     <div><h1>Hi Gilad!</h1><p id="todayLine"></p></div>
     <div class="sp"></div>
-    <button class="iconbtn" id="toSettings" aria-label="Settings">
+    <button class="iconbtn" id="toTimer" aria-label="Timer" aria-expanded="false">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#24473B" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.5M10 2.5h4M18.5 6l1.5-1.5"/></svg>
+    </button>
+    <button class="iconbtn" id="toSettings" aria-label="Settings" aria-expanded="false">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#24473B" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
     </button>
   </header>
 
+  <section id="secTimer" hidden>
+    <div class="sechead"><h2>Timer</h2><button data-close="timer" aria-label="Close timer">×</button></div>
+    <div class="card timer" id="timer"></div>
+  </section>
+
+  <section id="secSettings" hidden>
+    <div class="sechead"><h2>Settings</h2><button data-close="settings" aria-label="Close settings">×</button></div>
+    <div class="settings-list" id="settings"></div>
+  </section>
+
   <section id="secMap">
     <h2>Gym floor</h2>
-    <div class="card mapcard">
-      <div class="maptools" id="maptools"></div>
+    <div class="mapband">
       <div id="banner"></div>
       <div class="mapwrap"><svg id="map" role="img" aria-label="Floor plan of the gym. Each machine is shaded by how many days you used it."></svg></div>
+      <div class="inforow"><button class="info" id="mapInfo" aria-label="What the colours mean" aria-expanded="false" aria-controls="mapLegend">i</button></div>
+      <div id="mapLegend" hidden>
       <div class="legend">
         <span class="unused"><i></i>Not used yet</span>
         <div class="ramp"><div class="bar"></div><div class="ticks"><span>1</span><span>10</span><span>25</span><span>50 days</span></div></div>
       </div>
-      <p class="hint" id="maphint"></p>
+      <p class="hint">Tap a machine to log sets. Machines get darker with every day you train on them, fully dark at 50 days.</p>
+      </div>
     </div>
   </section>
 
   <section id="secPanel" hidden></section>
 
-  <section id="secTimer">
-    <h2>Timer</h2>
-    <div class="card timer" id="timer"></div>
-  </section>
 
   <section>
     <h2>This month</h2>
@@ -244,10 +266,6 @@ select{font-family:inherit;font-size:14px;border:1px solid var(--line);border-ra
 
   <section id="summary" style="margin-top:-12px"></section>
 
-  <section id="secSettings">
-    <h2>Settings</h2>
-    <div class="settings-list" id="settings"></div>
-  </section>
 </div>
 <button class="floatt" id="floatt" hidden></button>
 
@@ -285,7 +303,7 @@ const byId=Object.fromEntries(EQ.map(e=>[e.id,e]));
 const CATNAME={machine:'Strength machine',cardio:'Cardio',free:'Free weights'};
 const SAGE='#6b7f7a';
 // pack icons: white on the darker sage tiles, deep sage on the pale ones, faint sage outline when unused
-const glyphColor=n=>n<=0?'#B3C0BD':shadeT(n)<0.45?'#3F504C':'#FFFFFF';
+const glyphColor=n=>n<=0?'#4E605B':shadeT(n)<0.45?'#3F504C':'#FFFFFF';
 const tileFill=n=>shade(n)||'#FFFFFF';
 function iconSvg(e,n,px){return `<svg width="${px}" height="${Math.round(px*1.1)}" viewBox="0 0 120 132" style="color:${glyphColor(n)}" aria-hidden="true">${ICONS[e.icon]||''}</svg>`}
 function tileHTML(e,n,cls,px){return `<span class="${cls}" style="background:${tileFill(n)}${n>0?'':';box-shadow:inset 0 0 0 1.5px #C9D3D0'}">${iconSvg(e,n,px)}</span>`}
@@ -354,13 +372,15 @@ function shade(n){
 }
 const setsOn=d=>state.sets.filter(s=>s.d===d);
 const isCardio=id=>byId[id].cat==='cardio';
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const addLabel=n=>n>1?`Add ${n} sets`:'Add set';
 
 /* ---------- UI state ---------- */
 let ui={bkMsg:'',zoom:false,month:null,selDay:null,highlight:false,edit:false,editSel:null,eq:null,ex:null,logDate:TODAY,confirmClear:false,restNote:''};
 
 /* ---------- map ---------- */
 const svg=document.getElementById('map');
-const PADU=46;
+const PADU=8;
 svg.setAttribute('viewBox',`${-PADU} ${-PADU} ${RW*S+PADU*2} ${RH*S+PADU*2}`);
 function geo(e){const o=state.layout[e.id];const g=o?{...e,...o}:{...e};
   g.x=Math.max(0,Math.min(RW-g.w,g.x));g.y=Math.max(0,Math.min(RH-g.h,g.y));return g}
@@ -369,8 +389,8 @@ function roomSVG(){
   const W=RW*S,H=RH*S;
   let s=`<rect x="${-PADU}" y="${-PADU}" width="${W+PADU*2}" height="${H+PADU*2}" fill="#FFFFFF"/>
     <rect x="0" y="0" width="${W}" height="${H}" rx="4" fill="#FFFFFF" stroke="#E4E9E7" stroke-width="2"/>
-    <g transform="translate(${W+26} -24) rotate(90)"><polygon points="0,-15 7,6 0,1 -7,6" fill="${SAGE}"/></g>
-    <text x="${W+8}" y="-20" font-size="11" font-weight="700" fill="${SAGE}" text-anchor="middle">N</text>`;
+    <g transform="translate(${14.05*S} ${3.05*S}) rotate(90)"><polygon points="0,-15 7,6 0,1 -7,6" fill="${SAGE}"/></g>
+    <text x="${13.7*S}" y="${3.05*S+5}" font-size="14" font-weight="700" fill="${SAGE}" text-anchor="middle">N</text>`;
   for(const it of STATIC){
     const x=it.x*S,y=it.y*S,w=it.w*S,h=it.h*S;
     if(it.cat==='structure')s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#DCE2E0"/>`;
@@ -414,13 +434,9 @@ function placeLabel(e,p){
   return{x:x+w/2,y:y+h-6,a:'middle',inside:true,fs:Math.min(13,13*(w-6)/lw)};
 }
 function renderMapTools(){
-  const t=document.getElementById('maptools');
-  t.innerHTML=ui.edit
-    ?`<button class="pill light" id="mtRot" ${ui.editSel?'':'disabled'}>↻ Rotate</button><button class="pill ghost" id="mtReset">Reset to plan</button><span class="sp"></span><button class="pill" id="mtDone">Done</button>`
-    :`${state.demo?'<span class="chip-demo">Example history</span>':''}<span class="sp"></span><button class="pill light" id="mtZoom">${ui.zoom?'Fit':'Zoom'}</button><button class="pill ghost" id="mtEdit">Edit layout</button>`;
-  document.getElementById('maphint').textContent=ui.edit?'Drag machines to move them. Tap one, then Rotate to turn it.':'Tap a machine to log sets. Machines get darker with every day you train on them, fully dark at 50 days. Zoom shows names.';
-  document.getElementById('banner').innerHTML=ui.highlight&&ui.selDay&&!ui.edit?`<div class="banner"><span>Showing ${fmtDay(ui.selDay)}</span><span class="sp"></span><button id="bnClear">Clear</button></div>`:'';
+  document.getElementById('banner').innerHTML=ui.highlight&&ui.selDay?`<div class="banner"><span>Showing ${fmtDay(ui.selDay)}</span><span class="sp"></span><button id="bnClear">Clear</button></div>`:'';
 }
+document.getElementById('mapInfo').addEventListener('click',ev=>{const lg=document.getElementById('mapLegend');lg.hidden=!lg.hidden;ev.currentTarget.setAttribute('aria-expanded',!lg.hidden)});
 function toSvg(ev){const pt=svg.createSVGPoint();pt.x=ev.clientX;pt.y=ev.clientY;return pt.matrixTransform(svg.getScreenCTM().inverse())}
 let drag=null;
 svg.addEventListener('pointerdown',ev=>{
@@ -438,15 +454,6 @@ svg.addEventListener('pointermove',ev=>{
 svg.addEventListener('pointerup',()=>{if(!drag)return;if(!drag.moved)ui.editSel=drag.id;else save();drag=null;renderMap();renderMapTools()});
 svg.addEventListener('click',ev=>{if(ui.edit)return;const gEl=ev.target.closest('[data-eq]');if(gEl)openEq(gEl.dataset.eq)});
 svg.addEventListener('keydown',ev=>{if((ev.key==='Enter'||ev.key===' ')&&!ui.edit){const gEl=ev.target.closest('[data-eq]');if(gEl){ev.preventDefault();openEq(gEl.dataset.eq)}}});
-document.getElementById('maptools').addEventListener('click',ev=>{
-  const id=ev.target.closest('button')?.id;
-  if(id==='mtZoom'){ui.zoom=!ui.zoom;document.getElementById('map').classList.toggle('zoomed',ui.zoom)}
-  if(id==='mtEdit'){ui.edit=true;ui.editSel=null}
-  if(id==='mtDone'){ui.edit=false;ui.editSel=null;save()}
-  if(id==='mtReset'){state.layout={};ui.editSel=null;save()}
-  if(id==='mtRot'&&ui.editSel){const p=geo(byId[ui.editSel]),cx=p.x+p.w/2,cy=p.y+p.h/2;state.layout[ui.editSel]={x:+(cx-p.h/2).toFixed(2),y:+(cy-p.w/2).toFixed(2),w:p.h,h:p.w};save()}
-  renderMap();renderMapTools();
-});
 document.getElementById('banner').addEventListener('click',ev=>{if(ev.target.id==='bnClear'){ui.highlight=false;renderAll()}});
 
 /* ---------- machine panel (inline) ---------- */
@@ -459,7 +466,8 @@ function openEq(id){
   renderMap();renderPanel();
   requestAnimationFrame(()=>panel.scrollIntoView({behavior:'smooth',block:'start'}));
 }
-function stepper(id,label,val){return `<div class="stepper"><span>${label}</span><div class="row"><button data-step="${id}" data-d="-1" aria-label="Decrease ${label}">−</button><input id="${id}" inputmode="decimal" value="${val}" aria-label="${label}"><button data-step="${id}" data-d="1" aria-label="Increase ${label}">+</button></div></div>`}
+function stepper(id,label,val,mode='decimal'){return `<div class="stepper"><label for="${id}">${label}</label><input id="${id}" type="text" inputmode="${mode}" value="${val}" autocomplete="off"><div class="row"><button data-step="${id}" data-d="-1" aria-label="Decrease ${label}">−</button><button data-step="${id}" data-d="1" aria-label="Increase ${label}">+</button></div></div>`}
+const noteKey=()=>`${ui.eq}|${ui.logDate}`;
 function renderPanel(){
   if(!ui.eq){panel.hidden=true;panel.innerHTML='';return}
   panel.hidden=false;
@@ -481,11 +489,13 @@ function renderPanel(){
     <div class="sec"><div class="lab">Log ${cardio?'session':'set'}${multi?` · ${ui.ex}`:''}</div>
       <div class="logbox">
         <label class="logdate" for="in-date">Date <input type="date" id="in-date" value="${ui.logDate}" max="${TODAY}"></label>
-        <div class="steppers">${cardio?stepper('in-min','Minutes',prev?.min??20)+stepper('in-km','Distance (km)',prev?.km??3):stepper('in-w','Weight (kg)',prev?.w??20)+stepper('in-r','Reps',prev?.r??10)}</div>
-        <button class="addset" data-act="add">Add ${cardio?'session':'set'}</button>
+        <div class="steppers">${cardio?stepper('in-min','Minutes',prev?.min??20)+stepper('in-km','Distance (km)',prev?.km??3):stepper('in-w','Weight (kg)',prev?.w??20)+stepper('in-r','Reps',prev?.r??10,'numeric')+stepper('in-n','Sets',state.settings.setCount,'numeric')}</div>
+        <button class="addset" data-act="add" id="addBtn">${cardio?'Add session':addLabel(state.settings.setCount)}</button>
         <div class="prefill">${ui.restNote||(prev?`Pre-filled from your last ${cardio?'session':'set'}: ${fmtSet(prev)}`:'First time on this exercise')}</div>
         ${cardio?'':`<div class="autorest"><span>Start ${mmss(state.settings.restDur)} rest after each set</span><button class="tgl" role="switch" aria-checked="${state.settings.autoRest}" data-act="autorest" aria-label="Start rest timer after each set"></button></div>`}
         ${todays.length?`<div class="setlist">${todays.map((s,i)=>`<div class="setrow"><span class="n">${i+1}</span><span class="v">${fmtSet(s)} <span class="ex">${multi?s.ex:''}</span></span><button data-del="${s.id}" aria-label="Delete set">×</button></div>`).join('')}</div>`:''}
+        <label class="notelab" for="in-note">Notes for ${ui.logDate===TODAY?'today':fmtDay(ui.logDate)}</label>
+        <textarea id="in-note" rows="3" placeholder="What you did, seat height, how it felt…">${esc(state.notes[noteKey()]||'')}</textarea>
       </div></div>
     ${hist.length?`<div class="sec"><div class="lab">${ui.ex} history</div>
       <div class="pr"><div class="kpi"><b>${cardio?best+' km':(best?fmtNum(best)+' kg':'BW')}</b><span>${cardio?'Longest distance':`Best · ${bestReps} reps`}</span></div>
@@ -509,20 +519,29 @@ panel.addEventListener('click',ev=>{
   const t=ev.target;
   if(t.closest('[data-act="close"]')){ui.eq=null;renderPanel();renderMap();document.getElementById('secMap').scrollIntoView({behavior:'smooth'});return}
   const ex=t.closest('[data-ex]');if(ex){ui.ex=ex.dataset.ex;ui.restNote='';renderPanel();return}
-  const st=t.closest('[data-step]');if(st){const inp=document.getElementById(st.dataset.step),inc={'in-w':2.5,'in-r':1,'in-min':1,'in-km':0.1}[st.dataset.step];inp.value=fmtNum(Math.max(0,Math.round(((parseFloat(inp.value)||0)+(+st.dataset.d)*inc)*10)/10));return}
+  const st=t.closest('[data-step]');if(st){const inp=document.getElementById(st.dataset.step),inc={'in-w':2.5,'in-r':1,'in-n':1,'in-min':1,'in-km':0.1}[st.dataset.step],min=st.dataset.step==='in-n'?1:0;inp.value=fmtNum(Math.max(min,Math.round(((parseFloat(inp.value)||0)+(+st.dataset.d)*inc)*10)/10));syncAdd();return}
   const del=t.closest('[data-del]');if(del){state.sets=state.sets.filter(s=>s.id!=del.dataset.del);commit();return}
   const act=t.closest('[data-act]')?.dataset.act;
   if(act==='autorest'){state.settings.autoRest=!state.settings.autoRest;save();renderPanel();return}
   if(act==='add'){
     const rec={id:Math.max(0,...state.sets.map(s=>s.id))+1,d:ui.logDate,eq:ui.eq,ex:ui.ex};
     if(isCardio(ui.eq)){rec.min=parseFloat(document.getElementById('in-min').value)||0;rec.km=parseFloat(document.getElementById('in-km').value)||0;if(!rec.min)return}
-    else{rec.w=parseFloat(document.getElementById('in-w').value)||0;rec.r=parseInt(document.getElementById('in-r').value)||0;if(!rec.r)return}
-    state.sets.push(rec);
-    ui.restNote='';
-    if(!isCardio(ui.eq)&&state.settings.autoRest){startCountdown(state.settings.restDur);ui.restNote=`Set saved. Rest timer started: ${mmss(state.settings.restDur)}`}
+    else{rec.w=parseFloat(String(document.getElementById('in-w').value).replace(',','.'))||0;rec.r=parseInt(document.getElementById('in-r').value)||0;if(!rec.r)return}
+    const count=isCardio(ui.eq)?1:Math.max(1,Math.min(20,parseInt(document.getElementById('in-n').value)||1));
+    for(let k=0;k<count;k++)state.sets.push({...rec,id:rec.id+k});
+    if(!isCardio(ui.eq))state.settings.setCount=count;
+    ui.restNote=count>1?`${count} sets saved.`:'';
+    if(!isCardio(ui.eq)&&state.settings.autoRest){startCountdown(state.settings.restDur);ui.restNote=`${count>1?count+' sets':'Set'} saved. Rest timer started: ${mmss(state.settings.restDur)}`}
     commit();
   }
 });
+function syncAdd(){const n=document.getElementById('in-n'),b=document.getElementById('addBtn');if(n&&b)b.textContent=addLabel(Math.max(1,parseInt(n.value)||1))}
+let noteTimer=null;
+panel.addEventListener('input',ev=>{
+  if(ev.target.id==='in-n')syncAdd();
+  if(ev.target.id==='in-note'){const k=noteKey(),v=ev.target.value;clearTimeout(noteTimer);noteTimer=setTimeout(()=>{if(v.trim())state.notes[k]=v;else delete state.notes[k];save();renderSummary()},400)}
+});
+panel.addEventListener('focusin',ev=>{if(ev.target.matches('.stepper input'))ev.target.select()});
 panel.addEventListener('change',ev=>{if(ev.target.id==='in-date'&&ev.target.value){ui.logDate=ev.target.value>TODAY?TODAY:ev.target.value;renderPanel()}});
 
 /* ---------- timer ---------- */
@@ -561,12 +580,12 @@ function tick(){
   }
   // floating pill
   const f=document.getElementById('floatt'),dRun=!!d.endAt,uRun=!!T.up.startAt;
-  if((dRun||uRun||d.done)&&!timerVisible){f.hidden=false;f.classList.toggle('done',d.done&&!dRun);f.textContent=dRun?`⏱ Rest ${mmss(downLeft())}`:d.done?'Rest over · tap':`⏱ Workout ${hmmss(upElapsed())}`}else f.hidden=true;
+  if((dRun||uRun||d.done)&&(!timerVisible||document.getElementById('secTimer').hidden)){f.hidden=false;f.classList.toggle('done',d.done&&!dRun);f.textContent=dRun?`⏱ Rest ${mmss(downLeft())}`:d.done?'Rest over · tap':`⏱ Workout ${hmmss(upElapsed())}`}else f.hidden=true;
 }
 setInterval(tick,250);
 let timerVisible=true;
 try{new IntersectionObserver(es=>{timerVisible=es[0].isIntersecting;tick()},{threshold:.3}).observe(document.getElementById('timer'))}catch(e){}
-document.getElementById('floatt').addEventListener('click',()=>{if(T.down.done){T.down.done=false;T.down.left=T.down.dur}T.mode=T.down.endAt||!T.up.startAt?'down':'up';renderTimer();document.getElementById('secTimer').scrollIntoView({behavior:'smooth'})});
+document.getElementById('floatt').addEventListener('click',()=>{showSec('timer',true);if(T.down.done){T.down.done=false;T.down.left=T.down.dur}T.mode=T.down.endAt||!T.up.startAt?'down':'up';renderTimer();document.getElementById('secTimer').scrollIntoView({behavior:'smooth'})});
 document.getElementById('timer').addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b)return;const d=T.down,u=T.up;
   if(b.dataset.tm){T.mode=b.dataset.tm;renderTimer();return}
@@ -603,7 +622,7 @@ function renderCal(){
   for(let i=0;i<weeks*7;i++){
     const d=new Date(start);d.setDate(start.getDate()+i);const k=iso(d),c=counts[k]||0,other=d.getMonth()!==m;
     const cls=['day',other?'other':'',k===TODAY?'today':'',k===ui.selDay?'sel':''].join(' ');
-    cells+=`<button class="${cls}" data-day="${k}" aria-label="${fmtLong(k)}${c?`, ${c} sets`:''}"><span class="num">${d.getDate()}</span>${c?`<span class="dot" style="background:${shade(Math.min(50,c*2.2))}"></span>`:''}</button>`;
+    cells+=`<button class="${cls}" data-day="${k}" aria-label="${fmtLong(k)}${c?`, ${c} sets`:''}"><span class="num">${d.getDate()}</span>${c?'<span class="dot"></span>':''}</button>`;
   }
   const chev=dir=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${dir<0?'M15 5l-7 7 7 7':'M9 5l7 7-7 7'}"/></svg>`;
   document.getElementById('cal').innerHTML=`<div class="calhead"><button id="calPrev" aria-label="Previous month">${chev(-1)}</button><b>${first.toLocaleDateString('en-GB',{month:'long',year:'numeric'})}</b><button id="calNext" aria-label="Next month">${chev(1)}</button></div>
@@ -619,15 +638,16 @@ document.getElementById('cal').addEventListener('click',ev=>{
 function renderSummary(){
   const el=document.getElementById('summary'),d=ui.selDay;
   const ss=setsOn(d),vol=ss.reduce((a,s)=>a+(s.w||0)*(s.r||0),0),cardio=ss.reduce((a,s)=>a+(s.min||0),0);
-  const eqs=[...new Set(ss.map(s=>s.eq))];
+  const noted=Object.keys(state.notes).filter(k=>k.endsWith('|'+d)).map(k=>k.split('|')[0]).filter(id=>byId[id]);
+  const eqs=[...new Set([...ss.map(s=>s.eq),...noted])];
   const ago=daysBetween(d,TODAY);
   let list=eqs.map(id=>{
     const e=byId[id],mine=ss.filter(s=>s.eq===id),exs=[...new Set(mine.map(s=>s.ex))],{n}=effectiveDays(id);
     return `<button class="card wcard" data-open="${id}" aria-label="Open ${e.name}">${tileHTML(e,n,'wtile',36)}
-      <span class="wbody"><span class="wname" style="display:block">${e.name}</span>${exs.map(x=>`<span class="exrow"><span class="en">${x}</span><span class="sets">${mine.filter(s=>s.ex===x).map(s=>`<span class="tag">${fmtSet(s)}</span>`).join('')}</span></span>`).join('')}</span></button>`}).join('');
+      <span class="wbody"><span class="wname" style="display:block">${e.name}</span>${exs.map(x=>`<span class="exrow"><span class="en">${x}</span><span class="sets">${mine.filter(s=>s.ex===x).map(s=>`<span class="tag">${fmtSet(s)}</span>`).join('')}</span></span>`).join('')}${state.notes[id+'|'+d]?`<span class="wnote">${esc(state.notes[id+'|'+d])}</span>`:''}</span></button>`}).join('');
   el.innerHTML=`<div class="dayhead"><div style="flex:1;min-width:0"><h3>${fmtLong(d)}</h3><div class="sub">${ago===0?'Today':ago>0?`${ago} day${ago>1?'s':''} ago`:'Upcoming'}</div></div>
-      ${ss.length?`<button class="pill light" id="sumMap">Show on floor</button>`:''}</div>
-    ${ss.length?`<div class="kpis"><div class="kpi"><b>${ss.filter(s=>s.r!=null).length}</b><span>sets</span></div><div class="kpi"><b>${vol.toLocaleString('en')}</b><span>kg volume</span></div><div class="kpi"><b>${cardio?cardio+'′':eqs.length}</b><span>${cardio?'cardio':'machines'}</span></div></div>
+      ${eqs.length?`<button class="pill light" id="sumMap">Show on floor</button>`:''}</div>
+    ${eqs.length?`<div class="kpis"><div class="kpi"><b>${ss.filter(s=>s.r!=null).length}</b><span>sets</span></div><div class="kpi"><b>${vol.toLocaleString('en')}</b><span>kg volume</span></div><div class="kpi"><b>${cardio?cardio+'′':eqs.length}</b><span>${cardio?'cardio':'machines'}</span></div></div>
       <div class="wlist">${list}</div>`:`<div class="card empty" style="margin-top:12px">No sets on this day.${d<=TODAY?' Tap a machine on the floor to log one.':''}</div>`}`;
 }
 document.getElementById('summary').addEventListener('click',ev=>{
@@ -655,10 +675,10 @@ function renderSettings(){
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="pill ghost" data-act="restore">Restore pasted backup</button><span class="note" id="bkMsg" role="status">${ui.bkMsg||''}</span></div>
     </div>`;
 }
-const backupText=()=>JSON.stringify({app:'gym-floor',v:1,savedAt:new Date().toISOString(),sets:state.sets,settings:state.settings,layout:state.layout});
+const backupText=()=>JSON.stringify({app:'gym-floor',v:1,savedAt:new Date().toISOString(),sets:state.sets,settings:state.settings,layout:state.layout,notes:state.notes});
 function restoreFrom(txt){
   try{const o=JSON.parse(txt);if(!o||!Array.isArray(o.sets))throw 0;
-    state.sets=o.sets;state.settings=Object.assign(state.settings,o.settings||{});state.layout=o.layout||{};state.demo=false;
+    state.sets=o.sets;state.settings=Object.assign(state.settings,o.settings||{});state.layout=o.layout||{};state.notes=o.notes||{};state.demo=false;
     ui.selDay=latestDay();const d=parse(ui.selDay);ui.month=[d.getFullYear(),d.getMonth()];ui.highlight=false;
     ui.bkMsg=`Restored ${o.sets.length} set${o.sets.length===1?'':'s'}.`}
   catch(e){ui.bkMsg='That doesn’t look like a Gym Floor backup. Copy it again and paste the whole text.'}
@@ -670,7 +690,7 @@ document.getElementById('settings').addEventListener('click',ev=>{
   if(act==='autorest')state.settings.autoRest=!state.settings.autoRest;
   if(act==='clear')ui.confirmClear=true;
   if(act==='clearno')ui.confirmClear=false;
-  if(act==='clearyes'){state.sets=[];state.demo=false;ui.confirmClear=false;ui.selDay=TODAY;ui.highlight=false;ui.month=[new Date().getFullYear(),new Date().getMonth()]}
+  if(act==='clearyes'){state.sets=[];state.notes={};state.demo=false;ui.confirmClear=false;ui.selDay=TODAY;ui.highlight=false;ui.month=[new Date().getFullYear(),new Date().getMonth()]}
   if(act==='demo'){state.sets=demoSets();state.demo=true;ui.selDay=latestDay()}
   if(act==='copy'){const t=backupText();ui.bkMsg='';
     const fall=()=>{const ta=document.getElementById('bkText');ta.value=t;ta.focus();ta.select();document.getElementById('bkMsg').textContent='Backup is selected in the box. Copy it from there.'};
@@ -682,7 +702,15 @@ document.getElementById('settings').addEventListener('click',ev=>{
 });
 document.getElementById('settings').addEventListener('change',ev=>{if(ev.target.id==='fadeEvery'){state.settings.fadeEvery=+ev.target.value;commit()}
   if(ev.target.id==='bkFile'&&ev.target.files[0]){ev.target.files[0].text().then(restoreFrom)}});
-document.getElementById('toSettings').addEventListener('click',()=>document.getElementById('secSettings').scrollIntoView({behavior:'smooth'}));
+function showSec(which,on){
+  const sec=document.getElementById(which==='timer'?'secTimer':'secSettings'),btn=document.getElementById(which==='timer'?'toTimer':'toSettings');
+  sec.hidden=!on;btn.setAttribute('aria-expanded',on);
+  if(on)requestAnimationFrame(()=>sec.scrollIntoView({behavior:'smooth',block:'start'}));
+  tick();
+}
+document.getElementById('toTimer').addEventListener('click',()=>showSec('timer',document.getElementById('secTimer').hidden));
+document.getElementById('toSettings').addEventListener('click',()=>showSec('settings',document.getElementById('secSettings').hidden));
+document.addEventListener('click',ev=>{const c=ev.target.closest('[data-close]');if(c)showSec(c.dataset.close,false)});
 
 /* ---------- boot ---------- */
 function commit(){save();renderAll()}
@@ -690,7 +718,8 @@ function latestDay(){return state.sets.map(s=>s.d).sort().pop()||TODAY}
 function renderAll(){renderMapTools();renderMap();renderPanel();renderStats();renderCal();renderSummary();renderSettings()}
 state=load()||(START_DEMO?{sets:demoSets(),layout:{},settings:{},demo:true}:{sets:[],layout:{},settings:{},demo:false});
 state.layout=state.layout||{};
-state.settings=Object.assign({fade:false,fadeEvery:7,autoRest:true,restDur:90},state.settings);
+state.settings=Object.assign({fade:false,fadeEvery:7,autoRest:true,restDur:90,setCount:3},state.settings);
+state.notes=state.notes||{};
 T.down={dur:state.settings.restDur,endAt:null,left:state.settings.restDur,done:false};
 ui.selDay=latestDay();{const d=parse(ui.selDay);ui.month=[d.getFullYear(),d.getMonth()]}
 document.getElementById('todayLine').textContent='Today · '+fmtDay(TODAY);
