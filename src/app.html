@@ -24,7 +24,14 @@ h2{margin:0 0 10px;font-size:16px;font-weight:700;text-wrap:balance}
 .card{background:var(--card);border-radius:18px;box-shadow:0 1px 2px rgba(30,30,30,.04),0 4px 18px rgba(30,30,30,.04)}
 
 .hdr{display:flex;align-items:center;gap:12px}
-.avatar{width:46px;height:46px;border-radius:50%;background:var(--sage);color:#fff;display:grid;place-items:center;font-weight:700;font-size:19px;flex:none}
+.avatar{width:46px;height:46px;border-radius:50%;background:var(--sage);color:#fff;display:grid;place-items:center;font-weight:700;font-size:19px;flex:none;cursor:pointer;overflow:hidden;position:relative}
+.avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.welcome{padding:16px;display:flex;flex-direction:column;gap:10px}
+.welcome b{font-size:16px}
+.namerow{display:flex;gap:8px}
+.namerow input{flex:1;min-width:0;font-family:inherit;font-size:15px;border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;background:#fff;color:var(--ink)}
+.profrow{display:flex;align-items:center;gap:12px;padding:14px;flex-wrap:wrap}
+.profrow .avatar{width:56px;height:56px;font-size:22px}
 .hdr h1{margin:0;font-size:19px;font-weight:800;line-height:1.1}
 .hdr p{margin:2px 0 0;color:var(--muted);font-size:14px}
 .hdr .sp{flex:1}
@@ -113,6 +120,16 @@ h2{margin:0 0 10px;font-size:16px;font-weight:700;text-wrap:balance}
 .kpi b{display:block;font-size:17px;font-variant-numeric:tabular-nums}
 .kpi span{font-size:11.5px;color:var(--muted)}
 .pr .kpi{background:var(--card);border:1px solid var(--line)}
+.carousel{margin-top:10px;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:10px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.carousel::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;border:1px solid var(--line);border-radius:14px;padding:12px 12px 6px;background:#fff;min-width:0}
+.slide .ct{font-size:13px;font-weight:600;color:var(--sage-ink);margin-bottom:6px}
+.slide svg{width:100%;height:auto;display:block}
+.slide text{font-size:10px;fill:var(--muted);font-variant-numeric:tabular-nums}
+.slide text.bv{fill:var(--ink);font-weight:600}
+.cdots{display:flex;justify-content:center;gap:6px;margin-top:8px}
+.cdots i{width:8px;height:8px;border-radius:50%;background:#D3DAD8;cursor:pointer;outline-offset:3px}
+.cdots i.on{background:var(--sage-ink)}
 .spark{margin-top:10px;border:1px solid var(--line);border-radius:14px;padding:12px 12px 8px;background:#fff}
 .spark svg{width:100%;height:auto;display:block}
 .spark text{font-size:10px;fill:var(--muted)}
@@ -128,6 +145,9 @@ h2{margin:0 0 10px;font-size:16px;font-weight:700;text-wrap:balance}
 .dial .read b{font-size:46px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.01em;line-height:1}
 .dial .read span{font-size:13px;color:var(--muted);margin-top:4px}
 .dial.done .read b{color:var(--b2)}
+.dial.plain{height:auto;padding:18px 0 6px}
+.dial.plain .read{position:static}
+.dial.plain .read b{font-size:54px}
 @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
 .dial.done{animation:pulse .6s ease-in-out 3}
 .presets{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
@@ -197,8 +217,9 @@ select{font-family:inherit;font-size:14px;border:1px solid var(--line);border-ra
 
 <div class="app">
   <header class="hdr">
-    <div class="avatar" aria-hidden="true">G</div>
-    <div><h1>Hi Gilad!</h1><p id="todayLine"></p></div>
+    <label class="avatar" for="photoIn" id="avatar" title="Change photo"></label>
+    <input type="file" id="photoIn" accept="image/*" hidden>
+    <div style="min-width:0"><h1 id="hello">Hi!</h1><p id="todayLine"></p></div>
     <div class="sp"></div>
     <button class="iconbtn" id="toTimer" aria-label="Timer" aria-expanded="false">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#24473B" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4l2.5 1.5M10 2.5h4M18.5 6l1.5-1.5"/></svg>
@@ -207,6 +228,14 @@ select{font-family:inherit;font-size:14px;border:1px solid var(--line);border-ra
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#24473B" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
     </button>
   </header>
+
+  <section id="secWelcome" hidden>
+    <div class="card welcome">
+      <b>Welcome! What should we call you?</b>
+      <form class="namerow" id="nameForm"><input id="nameIn" autocomplete="given-name" placeholder="Your first name" aria-label="Your first name" maxlength="30"><button class="pill" type="submit">Save</button></form>
+      <div class="note">Tap the circle at the top to add a profile photo. Everything stays on this phone.</div>
+    </div>
+  </section>
 
   <section id="secTimer" hidden>
     <div class="sechead"><h2>Timer</h2><button data-close="timer" aria-label="Close timer">×</button></div>
@@ -238,7 +267,7 @@ select{font-family:inherit;font-size:14px;border:1px solid var(--line);border-ra
 
 
   <section>
-    <h2>This month</h2>
+    <h2 id="statsTitle">This month</h2>
     <div class="stats" id="stats"></div>
   </section>
 
@@ -361,17 +390,17 @@ let ui={bkMsg:'',zoom:false,month:null,selDay:null,highlight:false,edit:false,ed
 
 /* ---------- map ---------- */
 const svg=document.getElementById('map');
-const PADU=8;
-svg.setAttribute('viewBox',`${-PADU} ${-PADU} ${RW*S+PADU*2} ${RH*S+PADU*2}`);
+const PADU=8, PADT=34;
+svg.setAttribute('viewBox',`${-PADU} ${-PADT} ${RW*S+PADU*2} ${RH*S+PADU+PADT}`);
 function geo(e){const o=state.layout[e.id];const g=o?{...e,...o}:{...e};
   g.x=Math.max(0,Math.min(RW-g.w,g.x));g.y=Math.max(0,Math.min(RH-g.h,g.y));return g}
 
 function roomSVG(){
   const W=RW*S,H=RH*S;
-  let s=`<rect x="${-PADU}" y="${-PADU}" width="${W+PADU*2}" height="${H+PADU*2}" fill="#FFFFFF"/>
+  let s=`<rect x="${-PADU}" y="${-PADT}" width="${W+PADU*2}" height="${H+PADU+PADT}" fill="#FFFFFF"/>
     <rect x="0" y="0" width="${W}" height="${H}" rx="4" fill="#FFFFFF" stroke="#E4E9E7" stroke-width="2"/>
-    <g transform="translate(${14.05*S} ${3.05*S}) rotate(90)"><polygon points="0,-15 7,6 0,1 -7,6" fill="${SAGE}"/></g>
-    <text x="${13.7*S}" y="${3.05*S+5}" font-size="14" font-weight="700" fill="${SAGE}" text-anchor="middle">N</text>`;
+    <g transform="translate(${W-12} -16) rotate(90)"><polygon points="0,-15 7,6 0,1 -7,6" fill="${SAGE}"/></g>
+    <text x="${W-36}" y="-11" font-size="15" font-weight="700" fill="${SAGE}" text-anchor="middle">N</text>`;
   for(const it of STATIC){
     const x=it.x*S,y=it.y*S,w=it.w*S,h=it.h*S;
     if(it.cat==='structure')s+=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#DCE2E0"/>`;
@@ -481,8 +510,33 @@ function renderPanel(){
     ${hist.length?`<div class="sec"><div class="lab">${ui.ex} history</div>
       <div class="pr"><div class="kpi"><b>${cardio?best+' km':(best?fmtNum(best)+' kg':'BW')}</b><span>${cardio?'Longest distance':`Best · ${bestReps} reps`}</span></div>
       <div class="kpi"><b>${new Set(hist.map(s=>s.d)).size}</b><span>sessions</span></div></div>
-      ${series.length>1?`<div class="spark">${spark(series,cardio?'km':'kg')}</div>`:''}</div>`:''}
+      ${histCharts(hist,cardio)}</div>`:''}
   </div>`;
+}
+function histCharts(hist,cardio){
+  const days=[...new Set(hist.map(s=>s.d))].sort().slice(-14);
+  if(!days.length)return'';
+  const per=d=>hist.filter(s=>s.d===d);
+  const charts=cardio?[
+    {t:'Minutes per session',u:'min',v:d=>per(d).reduce((a,s)=>a+(s.min||0),0)},
+    {t:'Distance per session',u:'km',v:d=>+per(d).reduce((a,s)=>a+(s.km||0),0).toFixed(1)},
+  ]:[
+    {t:'Top weight per session',u:'kg',v:d=>Math.max(...per(d).map(s=>s.w||0))},
+    {t:'Sets per session',u:'sets',v:d=>per(d).length},
+    {t:'Reps per session',u:'reps',v:d=>per(d).reduce((a,s)=>a+(s.r||0),0)},
+  ];
+  return `<div class="carousel" id="hcar" tabindex="0" aria-label="History charts, swipe for more">${charts.map(c=>`<div class="slide"><div class="ct">${c.t}</div>${bars(days.map(d=>[d,c.v(d)]),c.u)}</div>`).join('')}</div>
+    <div class="cdots">${charts.map((c,i)=>`<i class="${i?'':'on'}" data-slide="${i}" role="button" tabindex="0" aria-label="Show ${c.t.toLowerCase()}"></i>`).join('')}</div>`;
+}
+function bars(data,unit){
+  const W=300,H=150,pl=6,pr=6,top=18,bot=22,n=data.length,mx=Math.max(...data.map(d=>d[1]),1);
+  const slot=(W-pl-pr)/Math.max(n,6),bw=Math.min(22,slot*0.62);
+  let g=`<line x1="${pl}" x2="${W-pr}" y1="${H-bot}" y2="${H-bot}" stroke="#E3E8E6"/>`;
+  data.forEach(([d,v],i)=>{const h=(H-top-bot)*v/mx,x=pl+slot*i+(slot-bw)/2,y=H-bot-h,last=i===n-1;
+    g+=`<rect x="${x}" y="${y}" width="${bw}" height="${Math.max(h,1)}" rx="3" fill="${last?'#3F504C':'#A9BAB6'}"><title>${fmtDay(d)}: ${fmtNum(v)} ${unit}</title></rect>`;
+    if(last||n<=7)g+=`<text x="${x+bw/2}" y="${y-4}" text-anchor="middle" class="bv">${fmtNum(v)}</text>`;
+    if(i===0||last||n<=7)g+=`<text x="${x+bw/2}" y="${H-6}" text-anchor="middle">${parse(d).getDate()}/${parse(d).getMonth()+1}</text>`;});
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Bar chart, last ${n} sessions, latest ${fmtNum(data[n-1][1])} ${unit}">${g}</svg>`;
 }
 function spark(series,unit){
   const W=300,H=74,px=8,top=14,bot=18,vals=series.map(s=>s[1]),mn=Math.min(...vals),mx=Math.max(...vals),rg=mx-mn||1;
@@ -499,6 +553,7 @@ function spark(series,unit){
 panel.addEventListener('click',ev=>{
   const t=ev.target;
   if(t.closest('[data-act="close"]')){ui.eq=null;renderPanel();renderMap();document.getElementById('secMap').scrollIntoView({behavior:'smooth'});return}
+  const sl=t.closest('[data-slide]');if(sl){const c=document.getElementById('hcar');c.scrollTo({left:(+sl.dataset.slide)*(c.clientWidth+10),behavior:'smooth'});return}
   const ex=t.closest('[data-ex]');if(ex){ui.ex=ex.dataset.ex;ui.restNote='';renderPanel();return}
   const st=t.closest('[data-step]');if(st){const inp=document.getElementById(st.dataset.step),inc={'in-w':2.5,'in-r':1,'in-n':1,'in-min':1,'in-km':0.1}[st.dataset.step],min=st.dataset.step==='in-n'?1:0;inp.value=fmtNum(Math.max(min,Math.round(((parseFloat(inp.value)||0)+(+st.dataset.d)*inc)*10)/10));syncAdd();return}
   const del=t.closest('[data-del]');if(del){state.sets=state.sets.filter(s=>s.id!=del.dataset.del);commit();return}
@@ -522,6 +577,7 @@ panel.addEventListener('input',ev=>{
   if(ev.target.id==='in-n')syncAdd();
   if(ev.target.id==='in-note'){const k=noteKey(),v=ev.target.value;clearTimeout(noteTimer);noteTimer=setTimeout(()=>{if(v.trim())state.notes[k]=v;else delete state.notes[k];save();renderSummary()},400)}
 });
+panel.addEventListener('scroll',ev=>{const c=ev.target;if(c.id!=='hcar')return;const i=Math.round(c.scrollLeft/(c.clientWidth+10));c.nextElementSibling?.querySelectorAll('i').forEach((d,k)=>d.classList.toggle('on',k===i))},true);
 panel.addEventListener('focusin',ev=>{if(ev.target.matches('.stepper input'))ev.target.select()});
 panel.addEventListener('change',ev=>{if(ev.target.id==='in-date'&&ev.target.value){ui.logDate=ev.target.value>TODAY?TODAY:ev.target.value;renderPanel()}});
 
@@ -537,7 +593,7 @@ function renderTimer(){
   const el=document.getElementById('timer'),down=T.mode==='down';
   const running=down?!!T.down.endAt:!!T.up.startAt;
   el.innerHTML=`<div class="seg" role="tablist"><button class="${down?'on':''}" data-tm="down" role="tab" aria-selected="${down}">Rest countdown</button><button class="${down?'':'on'}" data-tm="up" role="tab" aria-selected="${!down}">Workout stopwatch</button></div>
-    <div class="dial" id="dial"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="#E9EEEC" stroke-width="9"/><circle id="ring" cx="60" cy="60" r="52" fill="none" stroke="${down?'#6b7f7a':'#24473B'}" stroke-width="9" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="0"/></svg>
+    <div class="dial ${down?'':'plain'}" id="dial"><svg viewBox="0 0 120 120" ${down?'':'hidden'}><circle cx="60" cy="60" r="52" fill="none" stroke="#E9EEEC" stroke-width="9"/><circle id="ring" cx="60" cy="60" r="52" fill="none" stroke="${down?'#6b7f7a':'#24473B'}" stroke-width="9" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="0"/></svg>
       <div class="read"><b id="tread">0:00</b><span id="tsub"></span></div></div>
     ${down?`<div class="presets">${[30,60,90,120,180].map(s=>`<button class="chip ${s===T.down.dur&&!T.down.endAt?'on':''}" data-pre="${s}">${mmss(s)}</button>`).join('')}</div>
       <div class="tctl"><button class="round" data-t="m15" aria-label="Minus 15 seconds">−15s</button><button class="main" data-t="go">${running?'Pause':(T.down.left<T.down.dur&&!T.down.done?'Resume':'Start')}</button><button class="round" data-t="p15" aria-label="Plus 15 seconds">+15s</button></div>
@@ -557,7 +613,6 @@ function tick(){
     document.getElementById('dial').classList.toggle('done',d.done);
   }else{
     const e=upElapsed();r.textContent=hmmss(e);document.getElementById('tsub').textContent=T.up.startAt?'workout time':'stopwatch';
-    document.getElementById('ring').style.strokeDashoffset=326.7*(1-(e%60)/60);
   }
   // floating pill
   const f=document.getElementById('floatt'),dRun=!!d.endAt,uRun=!!T.up.startAt;
@@ -585,7 +640,8 @@ document.getElementById('timer').addEventListener('click',ev=>{
 
 /* ---------- stats ---------- */
 function renderStats(){
-  const ym=TODAY.slice(0,7),m=state.sets.filter(s=>s.d.startsWith(ym));
+  const[yy,mm]=ui.month,ym=`${yy}-${pad(mm+1)}`,m=state.sets.filter(s=>s.d.startsWith(ym));
+  document.getElementById('statsTitle').textContent=ym===TODAY.slice(0,7)?'This month':new Date(yy,mm,1).toLocaleDateString('en-GB',{month:'long',year:'numeric'});
   const days=new Set(m.map(s=>s.d)).size,sets=m.filter(s=>s.r!=null).length,vol=m.reduce((a,s)=>a+(s.w||0)*(s.r||0),0);
   const ic=p=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round">${p}</svg>`;
   document.getElementById('stats').innerHTML=`
@@ -611,7 +667,7 @@ function renderCal(){
 }
 document.getElementById('cal').addEventListener('click',ev=>{
   const b=ev.target.closest('button');if(!b)return;
-  if(b.id==='calPrev'||b.id==='calNext'){let[y,m]=ui.month;m+=b.id==='calPrev'?-1:1;if(m<0){m=11;y--}if(m>11){m=0;y++}ui.month=[y,m];renderCal();return}
+  if(b.id==='calPrev'||b.id==='calNext'){let[y,m]=ui.month;m+=b.id==='calPrev'?-1:1;if(m<0){m=11;y--}if(m>11){m=0;y++}ui.month=[y,m];renderCal();renderStats();return}
   if(b.dataset.day){ui.selDay=b.dataset.day;ui.highlight=true;const d=parse(ui.selDay);ui.month=[d.getFullYear(),d.getMonth()];renderAll()}
 });
 
@@ -638,8 +694,12 @@ document.getElementById('summary').addEventListener('click',ev=>{
 
 /* ---------- settings ---------- */
 function renderSettings(){
+  setTimeout(renderProfile,0);
   const st=state.settings;
   document.getElementById('settings').innerHTML=`
+    <div class="card profrow"><label class="avatar" for="photoIn2" aria-label="Change profile photo"></label><input type="file" id="photoIn2" accept="image/*" hidden>
+      <div style="flex:1;min-width:150px;display:flex;flex-direction:column;gap:6px"><label class="note" for="nameEdit">Your name</label><input id="nameEdit" value="${esc(state.profile.name)}" maxlength="30" autocomplete="given-name" style="font-family:inherit;font-size:15px;border:1.5px solid var(--line);border-radius:10px;padding:7px 10px;background:#fff;color:var(--ink)"></div>
+      ${state.profile.photo?'<button class="pill ghost" data-act="rmphoto">Remove photo</button>':'<label class="pill ghost" for="photoIn2" style="cursor:pointer">Add photo</label>'}</div>
     <div class="card switch"><div class="t"><b>Fade unused machines</b><span>A machine loses one shade for every stretch of days you skip it.</span></div><button class="tgl" role="switch" aria-checked="${st.fade}" data-act="fade" aria-label="Fade unused machines"></button></div>
     ${st.fade?`<div class="card switch"><div class="t"><b>Fade speed</b><span>Lose one shade every</span></div><select id="fadeEvery" aria-label="Fade speed">${[3,7,14,30].map(v=>`<option value="${v}" ${v==st.fadeEvery?'selected':''}>${v} days</option>`).join('')}</select></div>`:''}
     <div class="card switch"><div class="t"><b>Rest timer after each set</b><span>Starts a ${mmss(st.restDur)} countdown when you add a set</span></div><button class="tgl" role="switch" aria-checked="${st.autoRest}" data-act="autorest" aria-label="Rest timer after each set"></button></div>
@@ -656,10 +716,10 @@ function renderSettings(){
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="pill ghost" data-act="restore">Restore pasted backup</button><span class="note" id="bkMsg" role="status">${ui.bkMsg||''}</span></div>
     </div>`;
 }
-const backupText=()=>JSON.stringify({app:'gym-floor',v:1,savedAt:new Date().toISOString(),sets:state.sets,settings:state.settings,layout:state.layout,notes:state.notes});
+const backupText=()=>JSON.stringify({app:'gym-floor',v:1,savedAt:new Date().toISOString(),sets:state.sets,settings:state.settings,layout:state.layout,notes:state.notes,profile:state.profile});
 function restoreFrom(txt){
   try{const o=JSON.parse(txt);if(!o||!Array.isArray(o.sets))throw 0;
-    state.sets=o.sets;state.settings=Object.assign(state.settings,o.settings||{});state.layout=o.layout||{};state.notes=o.notes||{};state.demo=false;
+    state.sets=o.sets;state.settings=Object.assign(state.settings,o.settings||{});state.layout=o.layout||{};state.notes=o.notes||{};if(o.profile)state.profile=Object.assign({name:'',photo:''},o.profile);state.demo=false;
     ui.selDay=latestDay();const d=parse(ui.selDay);ui.month=[d.getFullYear(),d.getMonth()];ui.highlight=false;
     ui.bkMsg=`Restored ${o.sets.length} set${o.sets.length===1?'':'s'}.`}
   catch(e){ui.bkMsg='That doesn’t look like a Gym Floor backup. Copy it again and paste the whole text.'}
@@ -667,6 +727,7 @@ function restoreFrom(txt){
 }
 document.getElementById('settings').addEventListener('click',ev=>{
   const act=ev.target.closest('[data-act]')?.dataset.act;if(!act)return;
+  if(act==='rmphoto'){state.profile.photo=''}
   if(act==='fade')state.settings.fade=!state.settings.fade;
   if(act==='autorest')state.settings.autoRest=!state.settings.autoRest;
   if(act==='clear')ui.confirmClear=true;
@@ -681,7 +742,9 @@ document.getElementById('settings').addEventListener('click',ev=>{
   if(act==='restore'){restoreFrom(document.getElementById('bkText').value);return}
   commit();
 });
-document.getElementById('settings').addEventListener('change',ev=>{if(ev.target.id==='fadeEvery'){state.settings.fadeEvery=+ev.target.value;commit()}
+document.getElementById('settings').addEventListener('change',ev=>{if(ev.target.id==='photoIn2'){setPhoto(ev.target.files[0]);ev.target.value=''}
+  if(ev.target.id==='nameEdit'){state.profile.name=ev.target.value.trim();save();renderProfile()}
+  if(ev.target.id==='fadeEvery'){state.settings.fadeEvery=+ev.target.value;commit()}
   if(ev.target.id==='bkFile'&&ev.target.files[0]){ev.target.files[0].text().then(restoreFrom)}});
 function showSec(which,on){
   const sec=document.getElementById(which==='timer'?'secTimer':'secSettings'),btn=document.getElementById(which==='timer'?'toTimer':'toSettings');
@@ -696,11 +759,29 @@ document.addEventListener('click',ev=>{const c=ev.target.closest('[data-close]')
 /* ---------- boot ---------- */
 function commit(){save();renderAll()}
 function latestDay(){return state.sets.map(s=>s.d).sort().pop()||TODAY}
-function renderAll(){renderMapTools();renderMap();renderPanel();renderStats();renderCal();renderSummary();renderSettings()}
+function renderProfile(){
+  const pr=state.profile, init=(pr.name||'').trim().charAt(0).toUpperCase();
+  const face=pr.photo?`<img src="${pr.photo}" alt="">`:(init||'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c1.2-3.6 4-5.5 7-5.5s5.8 1.9 7 5.5"/></svg>');
+  document.querySelectorAll('.avatar').forEach(a=>a.innerHTML=face);
+  document.getElementById('avatar').setAttribute('aria-label',pr.photo?'Change profile photo':'Add profile photo');
+  document.getElementById('hello').textContent=pr.name?`Hi ${pr.name}!`:'Hi there!';
+  document.getElementById('secWelcome').hidden=!!pr.name;
+}
+function setPhoto(file){
+  if(!file)return;const url=URL.createObjectURL(file),img=new Image();
+  img.onload=()=>{const c=document.createElement('canvas'),z=256;c.width=c.height=z;const k=Math.min(img.width,img.height);
+    c.getContext('2d').drawImage(img,(img.width-k)/2,(img.height-k)/2,k,k,0,0,z,z);
+    state.profile.photo=c.toDataURL('image/jpeg',0.85);URL.revokeObjectURL(url);save();renderProfile();renderSettings()};
+  img.onerror=()=>URL.revokeObjectURL(url);img.src=url;
+}
+document.getElementById('photoIn').addEventListener('change',ev=>{setPhoto(ev.target.files[0]);ev.target.value=''});
+document.getElementById('nameForm').addEventListener('submit',ev=>{ev.preventDefault();const v=document.getElementById('nameIn').value.trim();if(!v)return;state.profile.name=v;save();renderProfile();renderSettings()});
+function renderAll(){renderProfile();renderMapTools();renderMap();renderPanel();renderStats();renderCal();renderSummary();renderSettings()}
 state=load()||(START_DEMO?{sets:demoSets(),layout:{},settings:{},demo:true}:{sets:[],layout:{},settings:{},demo:false});
 state.layout=state.layout||{};
 state.settings=Object.assign({fade:false,fadeEvery:7,autoRest:true,restDur:90,setCount:3},state.settings);
 state.notes=state.notes||{};
+state.profile=Object.assign({name:'',photo:''},state.profile);
 T.down={dur:state.settings.restDur,endAt:null,left:state.settings.restDur,done:false};
 ui.selDay=latestDay();{const d=parse(ui.selDay);ui.month=[d.getFullYear(),d.getMonth()]}
 document.getElementById('todayLine').textContent='Today · '+fmtDay(TODAY);
