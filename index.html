@@ -33,6 +33,7 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{background:var(--bg);color:var(--ink);font-family:var(--font)}
+html,body,button,input,select,textarea,label,svg{touch-action:manipulation}
 body{padding-left:var(--gl);padding-right:var(--gr)}
 button{font-family:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--sage-ink);outline-offset:2px}
@@ -111,6 +112,12 @@ h2{margin:0 0 10px;font-size:16px;font-weight:700;text-wrap:balance}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 12px;font-size:13.5px}
 .chip.on{background:var(--sage-ink);border-color:var(--sage-ink);color:#fff;font-weight:600}
+.chip.add{min-width:40px;font-size:18px;line-height:1;color:var(--sage-ink);border:1.5px dashed #AEBBB8;background:#fff}
+.chip.cust{display:inline-flex;align-items:center;padding:0}
+.chip.cust button{border:none;background:none;color:inherit;font:inherit;padding:7px 4px 7px 12px}
+.chip.cust .rm{padding:7px 10px 7px 4px;opacity:.65;font-size:15px}
+.exform{display:flex;gap:6px;margin-top:8px}
+.exform input{flex:1;min-width:0;font-family:inherit;font-size:15px;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;background:#fff;color:var(--ink)}
 .logbox{background:#F5F7F6;border-radius:16px;padding:14px}
 .logdate{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--muted);margin-bottom:12px}
 .logdate input{font-family:inherit;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:5px 8px;background:#fff;color:var(--ink)}
@@ -229,6 +236,9 @@ h2{margin:0 0 10px;font-size:16px;font-weight:700;text-wrap:balance}
 select{font-family:inherit;font-size:14px;border:1px solid var(--line);border-radius:10px;padding:6px 8px;background:#fff;color:var(--ink)}
 .danger{border:1px solid #E5C9C0;background:#FFF8F5;color:#8C3B22;border-radius:12px;padding:10px 14px;font-weight:600;font-size:14px}
 .note{font-size:12.5px;color:var(--muted);line-height:1.45}
+/* iOS zooms into any field under 16px on focus */
+input,textarea,select{font-size:16px!important}
+.stepper input{font-size:22px!important}
 @media (prefers-reduced-motion:reduce){.dial.done{animation:none}}
 </style>
 
@@ -490,13 +500,23 @@ const panel=document.getElementById('secPanel');
 function lastSetFor(id,ex){return[...state.sets].reverse().find(s=>s.eq===id&&s.ex===ex)}
 function openEq(id){
   const last=[...state.sets].reverse().find(s=>s.eq===id);
-  ui.eq=id;ui.ex=last?.ex||byId[id].ex[0];ui.restNote='';
+  ui.eq=id;ui.ex=last?.ex||byId[id].ex[0];ui.restNote='';ui.addingEx=false;
   ui.logDate=ui.highlight&&ui.selDay&&ui.selDay<=TODAY?ui.selDay:TODAY;
   renderMap();renderPanel();
   requestAnimationFrame(()=>panel.scrollIntoView({behavior:'smooth',block:'start'}));
 }
 function stepper(id,label,val,mode='decimal'){return `<div class="stepper"><label for="${id}">${label}</label><input id="${id}" type="text" inputmode="${mode}" value="${val}" autocomplete="off"><div class="row"><button data-step="${id}" data-d="-1" aria-label="Decrease ${label}">−</button><button data-step="${id}" data-d="1" aria-label="Increase ${label}">+</button></div></div>`}
 const noteKey=()=>`${ui.eq}|${ui.logDate}`;
+function exChips(e){
+  const chip=x=>`<button class="chip ${x===ui.ex?'on':''}" data-ex="${esc(x)}">${esc(x)}</button>`;
+  const mine=(state.custom[e.id]||[]).map(x=>`<span class="chip cust ${x===ui.ex?'on':''}"><button data-ex="${esc(x)}">${esc(x)}</button><button class="rm" data-rmex="${esc(x)}" aria-label="Remove ${esc(x)}">×</button></span>`).join('');
+  const add=ui.addingEx?`<form class="exform" id="exForm"><input id="exIn" maxlength="40" placeholder="Your exercise name" aria-label="Your exercise name" autocomplete="off"><button class="pill" type="submit">Add</button><button class="pill ghost" type="button" data-act="cancelex">Cancel</button></form>`
+    :`<button class="chip add" data-act="addex" aria-label="Add your own exercise">+</button>`;
+  const single=e.groups.length===1&&!e.groups[0].g;
+  if(single)return `<div class="chips">${e.groups[0].ex.map(chip).join('')}${mine}${ui.addingEx?'':add}</div>${ui.addingEx?add:''}`;
+  return e.groups.map(g=>`<div class="grp">${g.g}</div><div class="chips">${g.ex.map(chip).join('')}</div>`).join('')
+    +`<div class="grp">Your exercises</div><div class="chips">${mine}${ui.addingEx?'':add}</div>${ui.addingEx?add:''}`;
+}
 function renderPanel(){
   if(!ui.eq){panel.hidden=true;panel.innerHTML='';return}
   panel.hidden=false;
@@ -507,14 +527,14 @@ function renderPanel(){
   const series=Object.entries(byDay).sort().slice(-12);
   const best=hist.length?Math.max(...hist.map(s=>cardio?(s.km||0):s.w)):null;
   const bestReps=!cardio&&best!=null?Math.max(...hist.filter(s=>s.w===best).map(s=>s.r)):null;
-  const multi=e.ex.length>1;
+  const multi=e.ex.length+(state.custom[e.id]||[]).length>1;
   panel.innerHTML=`<div class="card panel">
     <div class="sh-top">${tileHTML(e,n,'tilebig',34)}
       <div style="min-width:0"><h3>${e.name}</h3><div class="sub">${CATNAME[e.cat]} · ${raw?`Used on ${raw} day${raw>1?'s':''} · last ${fmtDay(last)}`:'Not used yet'}</div></div>
       <button class="x" data-act="close" aria-label="Close">×</button></div>
     <div class="prog"><div class="track"><div class="fill" style="width:${Math.min(100,n/50*100)}%;background:linear-gradient(90deg,var(--b0),${fill||'var(--b0)'})"></div></div>
       <div class="cap"><span>Shade ${n} / 50${state.settings.fade&&raw>n?` · ${raw-n} faded`:''}</span><span>${n>=50?'Fully dark':`${50-n} days to full shade`}</span></div></div>
-    ${multi?`<div class="sec"><div class="lab">${e.id==='i8'?'Exercises on the machine’s guide':'Exercise'}</div>${e.groups.map(g=>`${g.g?`<div class="grp">${g.g}</div>`:''}<div class="chips">${g.ex.map(x=>`<button class="chip ${x===ui.ex?'on':''}" data-ex="${x}">${x}</button>`).join('')}</div>`).join('')}</div>`:''}
+    <div class="sec"><div class="lab">${e.id==='i8'?'Exercises on the machine’s guide':'Exercise'}</div>${exChips(e)}</div>
     <div class="sec"><div class="lab">Log ${cardio?'session':'set'}${multi?` · ${ui.ex}`:''}</div>
       <div class="logbox">
         <label class="logdate" for="in-date">Date <input type="date" id="in-date" value="${ui.logDate}" max="${TODAY}"></label>
@@ -573,7 +593,10 @@ panel.addEventListener('click',ev=>{
   const t=ev.target;
   if(t.closest('[data-act="close"]')){ui.eq=null;renderPanel();renderMap();document.getElementById('secMap').scrollIntoView({behavior:'smooth'});return}
   const sl=t.closest('[data-slide]');if(sl){const c=document.getElementById('hcar');c.scrollTo({left:(+sl.dataset.slide)*(c.clientWidth+10),behavior:'smooth'});return}
+  const rm=t.closest('[data-rmex]');if(rm){const x=rm.dataset.rmex;state.custom[ui.eq]=(state.custom[ui.eq]||[]).filter(v=>v!==x);if(!state.custom[ui.eq].length)delete state.custom[ui.eq];if(ui.ex===x)ui.ex=byId[ui.eq].ex[0];save();renderPanel();return}
   const ex=t.closest('[data-ex]');if(ex){ui.ex=ex.dataset.ex;ui.restNote='';renderPanel();return}
+  if(t.closest('[data-act="addex"]')){ui.addingEx=true;renderPanel();document.getElementById('exIn').focus();return}
+  if(t.closest('[data-act="cancelex"]')){ui.addingEx=false;renderPanel();return}
   const st=t.closest('[data-step]');if(st){const inp=document.getElementById(st.dataset.step),inc={'in-w':2.5,'in-r':1,'in-n':1,'in-min':1,'in-km':0.1}[st.dataset.step],min=st.dataset.step==='in-n'?1:0;inp.value=fmtNum(Math.max(min,Math.round(((parseFloat(inp.value)||0)+(+st.dataset.d)*inc)*10)/10));syncAdd();return}
   const del=t.closest('[data-del]');if(del){state.sets=state.sets.filter(s=>s.id!=del.dataset.del);commit();return}
   const act=t.closest('[data-act]')?.dataset.act;
@@ -597,6 +620,13 @@ panel.addEventListener('input',ev=>{
   if(ev.target.id==='in-note'){const k=noteKey(),v=ev.target.value;clearTimeout(noteTimer);noteTimer=setTimeout(()=>{if(v.trim())state.notes[k]=v;else delete state.notes[k];save();renderSummary()},400)}
 });
 panel.addEventListener('scroll',ev=>{const c=ev.target;if(c.id!=='hcar')return;const i=Math.round(c.scrollLeft/(c.clientWidth+10));c.nextElementSibling?.querySelectorAll('i').forEach((d,k)=>d.classList.toggle('on',k===i))},true);
+panel.addEventListener('submit',ev=>{
+  if(ev.target.id!=='exForm')return;ev.preventDefault();
+  const v=document.getElementById('exIn').value.trim().replace(/\s+/g,' ');if(!v)return;
+  const list=state.custom[ui.eq]=state.custom[ui.eq]||[];
+  if(!byId[ui.eq].ex.includes(v)&&!list.includes(v))list.push(v);
+  ui.ex=v;ui.addingEx=false;ui.restNote='';save();renderPanel();
+});
 panel.addEventListener('focusin',ev=>{if(ev.target.matches('.stepper input'))ev.target.select()});
 panel.addEventListener('change',ev=>{if(ev.target.id==='in-date'&&ev.target.value){ui.logDate=ev.target.value>TODAY?TODAY:ev.target.value;renderPanel()}});
 
@@ -735,10 +765,10 @@ function renderSettings(){
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><button class="pill ghost" data-act="restore">Restore pasted backup</button><span class="note" id="bkMsg" role="status">${ui.bkMsg||''}</span></div>
     </div>`;
 }
-const backupText=()=>JSON.stringify({app:'gym-floor',v:1,savedAt:new Date().toISOString(),sets:state.sets,settings:state.settings,layout:state.layout,notes:state.notes,profile:state.profile});
+const backupText=()=>JSON.stringify({app:'gym-floor',v:1,savedAt:new Date().toISOString(),sets:state.sets,settings:state.settings,layout:state.layout,notes:state.notes,profile:state.profile,custom:state.custom});
 function restoreFrom(txt){
   try{const o=JSON.parse(txt);if(!o||!Array.isArray(o.sets))throw 0;
-    state.sets=o.sets;state.settings=Object.assign(state.settings,o.settings||{});state.layout=o.layout||{};state.notes=o.notes||{};if(o.profile)state.profile=Object.assign({name:'',photo:''},o.profile);state.demo=false;
+    state.sets=o.sets;state.settings=Object.assign(state.settings,o.settings||{});state.layout=o.layout||{};state.notes=o.notes||{};state.custom=o.custom||{};if(o.profile)state.profile=Object.assign({name:'',photo:''},o.profile);state.demo=false;
     ui.selDay=latestDay();const d=parse(ui.selDay);ui.month=[d.getFullYear(),d.getMonth()];ui.highlight=false;
     ui.bkMsg=`Restored ${o.sets.length} set${o.sets.length===1?'':'s'}.`}
   catch(e){ui.bkMsg='That doesn’t look like a Gym Floor backup. Copy it again and paste the whole text.'}
@@ -801,6 +831,7 @@ state.layout=state.layout||{};
 state.settings=Object.assign({fade:false,fadeEvery:7,autoRest:true,restDur:90,setCount:3},state.settings);
 state.notes=state.notes||{};
 state.profile=Object.assign({name:'',photo:''},state.profile);
+state.custom=state.custom||{};
 T.down={dur:state.settings.restDur,endAt:null,left:state.settings.restDur,done:false};
 ui.selDay=latestDay();{const d=parse(ui.selDay);ui.month=[d.getFullYear(),d.getMonth()]}
 document.getElementById('todayLine').textContent='Today · '+fmtDay(TODAY);
